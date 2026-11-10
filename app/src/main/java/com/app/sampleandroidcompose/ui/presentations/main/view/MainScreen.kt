@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,23 +36,36 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.app.sampleandroidcompose.R
 import com.app.sampleandroidcompose.data.model.ListResponse
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainScreenViewModel
+import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
+import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
     viewModel: MainScreenViewModel = viewModel()
     ){
-
     val uiState by viewModel.uiState.collectAsState()
     LaunchedEffect(Unit) {
         viewModel.getList()
     }
+    MainScreenContent(
+        uiState = uiState,
+        onRetry = viewModel::getList,
+        modifier = modifier
+    )
+}
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreenContent(
+    uiState: MainUiState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { TopAppBar(title = { Text("Comic Characters") }) }
@@ -70,11 +84,11 @@ fun MainScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = uiState.error ?: "",
+                                text = uiState.error,
                                 textAlign = TextAlign.Center,
                                 color = Color.Gray
                             )
-                            Button(onClick = { viewModel.getList() }) { Text("Retry") }
+                            Button(onClick = onRetry) { Text("Retry") }
                         }
 
                     else ->
@@ -117,9 +131,13 @@ fun ListItem(item: ListResponse){
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
 
+        val placeholder = painterResource(R.drawable.placeholder_image)
         AsyncImage(
             model = item.imageurl,
             contentDescription = "cover",
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
             modifier = Modifier.fillMaxWidth().height(240.dp),
             contentScale = ContentScale.Crop
         )
@@ -139,4 +157,48 @@ fun ListItem(item: ListResponse){
 
 
     }
+}
+
+
+private val previewItems = listOf(
+    ListResponse(
+        name = "Spider-Man",
+        bio = "Bitten by a radioactive spider, Peter Parker gained amazing powers.",
+        imageurl = null
+    ),
+    ListResponse(
+        name = "Batman",
+        bio = "Billionaire Bruce Wayne fights crime in Gotham City.",
+        imageurl = null
+    )
+)
+
+@Preview(showBackground = true, name = "Loaded")
+@Composable
+private fun MainScreenLoadedPreview() {
+    SampleAndroidComposeTheme {
+        MainScreenContent(uiState = MainUiState(items = previewItems), onRetry = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Loading")
+@Composable
+private fun MainScreenLoadingPreview() {
+    SampleAndroidComposeTheme {
+        MainScreenContent(uiState = MainUiState(isLoading = true), onRetry = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Error")
+@Composable
+private fun MainScreenErrorPreview() {
+    SampleAndroidComposeTheme {
+        MainScreenContent(uiState = MainUiState(error = "Unable to load characters"), onRetry = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ListItemPreview() {
+    ListItem(previewItems.first())
 }
