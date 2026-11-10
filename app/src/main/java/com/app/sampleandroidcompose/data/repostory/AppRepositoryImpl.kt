@@ -33,7 +33,7 @@ class AppRepositoryImpl @Inject constructor(
     private fun ComicVineCharacter.toListResponse() = ListResponse(
         name = name,
         bio = deck,
-        imageurl = image?.superUrl ?: image?.mediumUrl
+        imageurl = image?.screenUrl ?: image?.superUrl ?: image?.mediumUrl
     )
 
 }

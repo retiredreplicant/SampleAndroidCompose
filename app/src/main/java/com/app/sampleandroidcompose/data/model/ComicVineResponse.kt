@@ -21,6 +21,7 @@ data class ComicVineCharacter(
 )
 
 data class ComicVineImage(
+    @SerializedName("screen_url") val screenUrl: String? = null,
     @SerializedName("medium_url") val mediumUrl: String? = null,
     @SerializedName("super_url") val superUrl: String? = null
 )
