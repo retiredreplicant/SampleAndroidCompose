@@ -1,6 +1,7 @@
 package com.app.sampleandroidcompose.ui.presentations.main.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.app.sampleandroidcompose.R
 import com.app.sampleandroidcompose.data.model.ListResponse
@@ -45,16 +45,15 @@ import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
 @Composable
 fun MainScreen(
+    onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MainScreenViewModel = viewModel()
+    viewModel: MainScreenViewModel = hiltViewModel()
     ){
     val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(Unit) {
-        viewModel.getList()
-    }
     MainScreenContent(
         uiState = uiState,
         onRetry = viewModel::getList,
+        onCharacterClick = onCharacterClick,
         modifier = modifier
     )
 }
@@ -64,6 +63,7 @@ fun MainScreen(
 fun MainScreenContent(
     uiState: MainUiState,
     onRetry: () -> Unit,
+    onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -98,8 +98,8 @@ fun MainScreenContent(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
 
-                            items(uiState.items){
-                                ListItem(it)
+                            items(uiState.items, key = { it.id }) { item ->
+                                ListItem(item, onClick = { onCharacterClick(item.id) })
                             }
 
                         }
@@ -122,11 +122,12 @@ fun MainScreenContent(
 
 
 @Composable
-fun ListItem(item: ListResponse){
+fun ListItem(item: ListResponse, onClick: () -> Unit = {}){
     Column(modifier = Modifier
         .fillMaxWidth()
         .shadow(.5.dp, RoundedCornerShape(12.dp))
         .background(Color.White)
+        .clickable(onClick = onClick)
         .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -162,11 +163,13 @@ fun ListItem(item: ListResponse){
 
 private val previewItems = listOf(
     ListResponse(
+        id = 1,
         name = "Spider-Man",
         bio = "Bitten by a radioactive spider, Peter Parker gained amazing powers.",
         imageurl = null
     ),
     ListResponse(
+        id = 2,
         name = "Batman",
         bio = "Billionaire Bruce Wayne fights crime in Gotham City.",
         imageurl = null
@@ -177,7 +180,7 @@ private val previewItems = listOf(
 @Composable
 private fun MainScreenLoadedPreview() {
     SampleAndroidComposeTheme {
-        MainScreenContent(uiState = MainUiState(items = previewItems), onRetry = {})
+        MainScreenContent(uiState = MainUiState(items = previewItems), onRetry = {}, onCharacterClick = {})
     }
 }
 
@@ -185,7 +188,7 @@ private fun MainScreenLoadedPreview() {
 @Composable
 private fun MainScreenLoadingPreview() {
     SampleAndroidComposeTheme {
-        MainScreenContent(uiState = MainUiState(isLoading = true), onRetry = {})
+        MainScreenContent(uiState = MainUiState(isLoading = true), onRetry = {}, onCharacterClick = {})
     }
 }
 
@@ -193,7 +196,7 @@ private fun MainScreenLoadingPreview() {
 @Composable
 private fun MainScreenErrorPreview() {
     SampleAndroidComposeTheme {
-        MainScreenContent(uiState = MainUiState(error = "Unable to load characters"), onRetry = {})
+        MainScreenContent(uiState = MainUiState(error = "Unable to load characters"), onRetry = {}, onCharacterClick = {})
     }
 }
 

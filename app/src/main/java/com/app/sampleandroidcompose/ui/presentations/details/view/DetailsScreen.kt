@@ -1,0 +1,238 @@
+package com.app.sampleandroidcompose.ui.presentations.details.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import com.app.sampleandroidcompose.R
+import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
+import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsViewModel
+import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
+
+
+@Composable
+fun DetailsScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetailsViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    DetailsScreenContent(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = viewModel::load,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailsScreenContent(
+    uiState: DetailsUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = uiState.details?.name.orEmpty(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+            val details = uiState.details
+            when {
+                details != null -> CharacterDetailsBody(details)
+
+                uiState.error != null ->
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = uiState.error,
+                            textAlign = TextAlign.Center,
+                            color = Color.Gray
+                        )
+                        Button(onClick = onRetry) { Text("Retry") }
+                    }
+
+                else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CharacterDetailsBody(details: CharacterDetails) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        val placeholder = painterResource(R.drawable.placeholder_image)
+        AsyncImage(
+            model = details.imageUrl,
+            contentDescription = details.name,
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
+            modifier = Modifier.fillMaxWidth().height(320.dp),
+            contentScale = ContentScale.Crop
+        )
+
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = details.name ?: "Unknown",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            details.realName?.takeIf { it.isNotBlank() }?.let {
+                DetailRow(label = "Real name", value = it)
+            }
+            details.issueAppearances?.let {
+                DetailRow(label = "Issue appearances", value = "%,d".format(it))
+            }
+
+            details.deck?.takeIf { it.isNotBlank() }?.let {
+                Text(text = it.trim(), style = MaterialTheme.typography.bodyLarge)
+            }
+
+            if (details.powers.isNotEmpty()) {
+                Text(
+                    text = "Powers",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    details.powers.forEach { PowerTag(it) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = "$label:", fontWeight = FontWeight.SemiBold)
+        Text(text = value)
+    }
+}
+
+@Composable
+private fun PowerTag(name: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer
+    ) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
+}
+
+
+private val previewDetails = CharacterDetails(
+    id = 1,
+    name = "Lightning Lad",
+    realName = "Garth Ranzz",
+    deck = "Garth Ranzz is one of the three original members/founders of the Legion of Super-Heroes.",
+    imageUrl = null,
+    issueAppearances = 1234,
+    powers = listOf(
+        "Flight",
+        "Blast Power",
+        "Electricity Control",
+        "Electronic interaction",
+        "Energy-Enhanced Strike",
+        "Electronic Disruption",
+        "Power Item"
+    )
+)
+
+@Preview(showBackground = true, name = "Loaded")
+@Composable
+private fun DetailsScreenLoadedPreview() {
+    SampleAndroidComposeTheme {
+        DetailsScreenContent(uiState = DetailsUiState(details = previewDetails), onBack = {}, onRetry = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Loading")
+@Composable
+private fun DetailsScreenLoadingPreview() {
+    SampleAndroidComposeTheme {
+        DetailsScreenContent(uiState = DetailsUiState(), onBack = {}, onRetry = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Error")
+@Composable
+private fun DetailsScreenErrorPreview() {
+    SampleAndroidComposeTheme {
+        DetailsScreenContent(uiState = DetailsUiState(error = "Unable to load character"), onBack = {}, onRetry = {})
+    }
+}

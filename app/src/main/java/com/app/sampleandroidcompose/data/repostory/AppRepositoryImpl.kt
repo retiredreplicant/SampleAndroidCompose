@@ -1,9 +1,13 @@
 package com.app.sampleandroidcompose.data.repostory
 
+import com.app.sampleandroidcompose.data.model.CharacterDetails
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
+import com.app.sampleandroidcompose.data.model.ComicVineImage
+import com.app.sampleandroidcompose.data.model.ComicVineResponse
 import com.app.sampleandroidcompose.data.model.ListResponse
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
+import retrofit2.Response
 import java.io.IOException
 import javax.inject.Inject
 
@@ -12,28 +16,56 @@ class AppRepositoryImpl @Inject constructor(
 ): AppRepository {
 
 
-    override suspend fun getList(): NetworkOperation<List<ListResponse>> {
-        return try {
-            val response = appService.getCharacters()
-            val body = response.body()
-            when {
-                !response.isSuccessful ->
-                    NetworkOperation.Failure(reason = "Server error ${response.code()}")
-                // Comic Vine reports API errors in the body via status_code
-                body == null || body.statusCode != 1 ->
-                    NetworkOperation.Failure(reason = body?.error ?: "Unexpected response")
-                else ->
-                    NetworkOperation.Success(data = body.results.orEmpty().map { it.toListResponse() })
-            }
-        } catch (e: IOException) {
-            NetworkOperation.Failure(reason = "Network error: ${e.message}")
+    override suspend fun getList(): NetworkOperation<List<ListResponse>> =
+        safeApiCall({ appService.getCharacters() }) { results ->
+            // Characters without an id can't be opened in the details screen, so skip them
+            results.mapNotNull { it.toListResponse() }
         }
+
+    override suspend fun getCharacterDetails(id: Int): NetworkOperation<CharacterDetails> =
+        safeApiCall({ appService.getCharacter(id) }) { it.toCharacterDetails(id) }
+
+    private suspend fun <T, R> safeApiCall(
+        call: suspend () -> Response<ComicVineResponse<T>>,
+        transform: (T) -> R
+    ): NetworkOperation<R> = try {
+        val response = call()
+        val body = response.body()
+        val results = body?.results
+        when {
+            !response.isSuccessful ->
+                NetworkOperation.Failure(reason = "Server error ${response.code()}")
+            // Comic Vine reports API errors in the body via status_code
+            body == null || body.statusCode != 1 ->
+                NetworkOperation.Failure(reason = body?.error ?: "Unexpected response")
+            results == null ->
+                NetworkOperation.Failure(reason = "Unexpected response")
+            else ->
+                NetworkOperation.Success(data = transform(results))
+        }
+    } catch (e: IOException) {
+        NetworkOperation.Failure(reason = "Network error: ${e.message}")
     }
 
-    private fun ComicVineCharacter.toListResponse() = ListResponse(
+    private fun ComicVineCharacter.toListResponse() = id?.let {
+        ListResponse(
+            id = it,
+            name = name,
+            bio = deck,
+            imageurl = image.bestUrl()
+        )
+    }
+
+    private fun ComicVineCharacter.toCharacterDetails(fallbackId: Int) = CharacterDetails(
+        id = id ?: fallbackId,
         name = name,
-        bio = deck,
-        imageurl = image?.screenUrl ?: image?.superUrl ?: image?.mediumUrl
+        realName = realName,
+        deck = deck,
+        imageUrl = image.bestUrl(),
+        issueAppearances = countOfIssueAppearances,
+        powers = powers.orEmpty().mapNotNull { it.name }
     )
+
+    private fun ComicVineImage?.bestUrl() = this?.screenUrl ?: this?.superUrl ?: this?.mediumUrl
 
 }

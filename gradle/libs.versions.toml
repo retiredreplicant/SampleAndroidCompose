@@ -15,6 +15,9 @@ retrofit = "2.9.0"
 okhttp = "4.10.0"
 lifecycle = "2.6.2"
 coil = "2.7.0"
+navigationCompose = "2.8.9"
+hiltNavigationCompose = "1.2.0"
+kotlinxSerialization = "1.7.3"
 
 
 [libraries]
@@ -49,6 +52,10 @@ okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-i
 lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+
 
 
 [plugins]
@@ -57,5 +64,6 @@ jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = 
 
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 

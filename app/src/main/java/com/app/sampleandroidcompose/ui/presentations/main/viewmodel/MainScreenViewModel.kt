@@ -29,6 +29,11 @@ class MainScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState = _uiState.asStateFlow()
 
+    init {
+        // Load once per ViewModel, so returning from the details screen doesn't refetch
+        getList()
+    }
+
 
     fun getList() {
         getListUseCase.invoke()
