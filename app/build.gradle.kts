@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -22,6 +24,17 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // Comic Vine API key, read from local.properties (not committed to git)
+        val localProperties = Properties().apply {
+            val file = rootProject.file("local.properties")
+            if (file.exists()) file.inputStream().use { load(it) }
+        }
+        buildConfigField(
+            "String",
+            "COMIC_VINE_API_KEY",
+            "\"${localProperties.getProperty("COMIC_VINE_API_KEY", "")}\""
+        )
     }
 
     buildTypes {
@@ -42,6 +55,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"

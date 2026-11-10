@@ -1,5 +1,7 @@
 package com.app.sampleandroidcompose.di
 
+import android.util.Log
+import com.app.sampleandroidcompose.BuildConfig
 import com.app.sampleandroidcompose.data.services.AppService
 import dagger.Module
 import dagger.Provides
@@ -17,7 +19,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL = "https://simplifiedcoding.net/"
+    private const val BASE_URL = "https://comicvine.gamespot.com/api/"
 
     private const val TIMEOUT_SEC = 60L
 
@@ -26,15 +28,23 @@ object NetworkModule {
     private const val ACCEPT_KEY = "Accept"
 
     //Key values
-    private const val USER_AGENT_VALUE = "Android"
+    // Comic Vine blocks generic User-Agents, so identify the app specifically
+    private const val USER_AGENT_VALUE = "SampleAndroidCompose/1.0 (Android)"
     private const val ACCEPT_VALUE = "application/json"
+
+    private val API_KEY_REGEX = Regex("api_key=[^&\\s]+")
 
 
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor()
-            .setLevel(HttpLoggingInterceptor.Level.BODY)
+        // Redact the API key so it never appears in logcat
+        return HttpLoggingInterceptor { message ->
+            Log.d("OkHttp", message.replace(API_KEY_REGEX, "api_key=REDACTED"))
+        }.setLevel(
+            if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC
+            else HttpLoggingInterceptor.Level.NONE
+        )
     }
 
     @Provides
@@ -48,10 +58,14 @@ object NetworkModule {
             .writeTimeout(TIMEOUT_SEC, TimeUnit.SECONDS)
             .addInterceptor { chain: Interceptor.Chain ->
                 val original = chain.request()
+                val url = original.url.newBuilder()
+                    .addQueryParameter("api_key", BuildConfig.COMIC_VINE_API_KEY)
+                    .addQueryParameter("format", "json")
+                    .build()
                 val request = original.newBuilder()
+                    .url(url)
                     .header(USER_AGENT_KEY, USER_AGENT_VALUE)
                     .header(ACCEPT_KEY, ACCEPT_VALUE)
-                    .method(original.method, original.body)
                     .build()
                 chain.proceed(request)
             }

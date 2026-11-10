@@ -10,7 +10,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
+
+data class MainUiState(
+    val isLoading: Boolean = false,
+    val items: List<ListResponse> = emptyList(),
+    val error: String? = null
+)
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
@@ -18,26 +26,26 @@ class MainScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
 
-    private val _list = MutableStateFlow<List<ListResponse>>(emptyList())
-    val list = _list.asStateFlow()
+    private val _uiState = MutableStateFlow(MainUiState())
+    val uiState = _uiState.asStateFlow()
 
 
     fun getList() {
-        getListUseCase.invoke().onEach {
-
-            when(it){
-                is NetworkOperation.Failure -> {
-
+        getListUseCase.invoke()
+            .onStart { _uiState.update { it.copy(isLoading = true, error = null) } }
+            .onEach { result ->
+                when (result) {
+                    is NetworkOperation.Failure -> _uiState.update {
+                        it.copy(isLoading = false, error = result.reason)
+                    }
+                    is NetworkOperation.Loading -> _uiState.update {
+                        it.copy(isLoading = true)
+                    }
+                    is NetworkOperation.Success -> _uiState.update {
+                        it.copy(isLoading = false, items = result.data, error = null)
+                    }
                 }
-                is NetworkOperation.Loading -> {
-
-                }
-                is NetworkOperation.Success -> {
-                    _list.emit(it.data)
-                }
-            }
-
-        }.launchIn(viewModelScope)
+            }.launchIn(viewModelScope)
     }
 
 

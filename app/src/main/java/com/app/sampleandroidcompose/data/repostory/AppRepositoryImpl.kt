@@ -1,8 +1,10 @@
 package com.app.sampleandroidcompose.data.repostory
 
+import com.app.sampleandroidcompose.data.model.ComicVineCharacter
 import com.app.sampleandroidcompose.data.model.ListResponse
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
+import java.io.IOException
 import javax.inject.Inject
 
 class AppRepositoryImpl @Inject constructor(
@@ -11,13 +13,27 @@ class AppRepositoryImpl @Inject constructor(
 
 
     override suspend fun getList(): NetworkOperation<List<ListResponse>> {
-        return appService.getList().run {
-            if (isSuccessful) {
-                NetworkOperation.Success(data = body() ?: emptyList())
-            } else {
-                NetworkOperation.Failure(reason = "Error")
+        return try {
+            val response = appService.getCharacters()
+            val body = response.body()
+            when {
+                !response.isSuccessful ->
+                    NetworkOperation.Failure(reason = "Server error ${response.code()}")
+                // Comic Vine reports API errors in the body via status_code
+                body == null || body.statusCode != 1 ->
+                    NetworkOperation.Failure(reason = body?.error ?: "Unexpected response")
+                else ->
+                    NetworkOperation.Success(data = body.results.orEmpty().map { it.toListResponse() })
             }
+        } catch (e: IOException) {
+            NetworkOperation.Failure(reason = "Network error: ${e.message}")
         }
     }
+
+    private fun ComicVineCharacter.toListResponse() = ListResponse(
+        name = name,
+        bio = deck,
+        imageurl = image?.superUrl ?: image?.mediumUrl
+    )
 
 }
