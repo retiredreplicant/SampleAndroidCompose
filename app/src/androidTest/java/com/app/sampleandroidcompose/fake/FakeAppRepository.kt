@@ -1,7 +1,7 @@
 package com.app.sampleandroidcompose.fake
 
 import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.model.ListResponse
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.repostory.AppRepository
 import java.util.Collections
@@ -16,8 +16,8 @@ import javax.inject.Singleton
 class FakeAppRepository @Inject constructor() : AppRepository {
 
     private val characters = listOf(
-        ListResponse(id = 1, name = "Batman", bio = "Dark Knight"),
-        ListResponse(id = 2, name = "Robin", bio = "Boy Wonder")
+        CharacterSummary(id = 1, name = "Batman", bio = "Dark Knight"),
+        CharacterSummary(id = 2, name = "Robin", bio = "Boy Wonder")
     )
     private val details = mapOf(
         1 to CharacterDetails(id = 1, name = "Batman", realName = "Bruce Wayne"),
@@ -25,12 +25,12 @@ class FakeAppRepository @Inject constructor() : AppRepository {
     )
 
     @Volatile
-    var listCalls = 0
+    var charactersCalls = 0
         private set
     val requestedDetailIds: MutableList<Int> = Collections.synchronizedList(mutableListOf())
 
-    override suspend fun getList(): NetworkOperation<List<ListResponse>> {
-        listCalls++
+    override suspend fun getCharacters(): NetworkOperation<List<CharacterSummary>> {
+        charactersCalls++
         return NetworkOperation.Success(characters)
     }
 

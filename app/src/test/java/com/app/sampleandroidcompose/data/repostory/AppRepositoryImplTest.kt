@@ -1,11 +1,11 @@
 package com.app.sampleandroidcompose.data.repostory
 
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
 import com.app.sampleandroidcompose.data.model.ComicVineImage
 import com.app.sampleandroidcompose.data.model.ComicVinePower
 import com.app.sampleandroidcompose.data.model.ComicVineResponse
-import com.app.sampleandroidcompose.data.model.ListResponse
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.testutil.FakeAppService
 import kotlinx.coroutines.test.runTest
@@ -21,7 +21,7 @@ class AppRepositoryImplTest {
     private val repository = AppRepositoryImpl(service)
 
     @Test
-    fun `getList maps characters and skips ones without an id`() = runTest {
+    fun `getCharacters maps characters and skips ones without an id`() = runTest {
         service.charactersResponse = {
             Response.success(
                 ComicVineResponse(
@@ -38,13 +38,13 @@ class AppRepositoryImplTest {
         }
 
         assertEquals(
-            NetworkOperation.Success(listOf(ListResponse(1, "Batman", "Dark Knight", "screen"))),
-            repository.getList()
+            NetworkOperation.Success(listOf(CharacterSummary(1, "Batman", "Dark Knight", "screen"))),
+            repository.getCharacters()
         )
     }
 
     @Test
-    fun `getList falls back to medium image when others are missing`() = runTest {
+    fun `getCharacters falls back to medium image when others are missing`() = runTest {
         service.charactersResponse = {
             Response.success(
                 ComicVineResponse(
@@ -54,7 +54,7 @@ class AppRepositoryImplTest {
             )
         }
 
-        val result = repository.getList() as NetworkOperation.Success
+        val result = repository.getCharacters() as NetworkOperation.Success
         assertEquals("medium", result.data.single().imageurl)
     }
 
@@ -62,7 +62,7 @@ class AppRepositoryImplTest {
     fun `http error becomes failure with status code`() = runTest {
         service.charactersResponse = { Response.error(500, "".toResponseBody(null)) }
 
-        assertEquals(NetworkOperation.Failure<List<ListResponse>>("Server error 500"), repository.getList())
+        assertEquals(NetworkOperation.Failure<List<CharacterSummary>>("Server error 500"), repository.getCharacters())
     }
 
     @Test
@@ -71,14 +71,14 @@ class AppRepositoryImplTest {
             Response.success(ComicVineResponse(statusCode = 100, error = "Invalid API Key"))
         }
 
-        assertEquals(NetworkOperation.Failure<List<ListResponse>>("Invalid API Key"), repository.getList())
+        assertEquals(NetworkOperation.Failure<List<CharacterSummary>>("Invalid API Key"), repository.getCharacters())
     }
 
     @Test
     fun `io exception becomes network error`() = runTest {
         service.charactersResponse = { throw IOException("timeout") }
 
-        assertEquals(NetworkOperation.Failure<List<ListResponse>>("Network error: timeout"), repository.getList())
+        assertEquals(NetworkOperation.Failure<List<CharacterSummary>>("Network error: timeout"), repository.getCharacters())
     }
 
     @Test

@@ -2,9 +2,9 @@ package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.app.sampleandroidcompose.data.model.ListResponse
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetListUseCase
+import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,13 +16,13 @@ import javax.inject.Inject
 
 data class MainUiState(
     val isLoading: Boolean = false,
-    val items: List<ListResponse> = emptyList(),
+    val items: List<CharacterSummary> = emptyList(),
     val error: String? = null
 )
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
-    private val getListUseCase: GetListUseCase
+    private val getCharactersUseCase: GetCharactersUseCase
 ) : ViewModel() {
 
 
@@ -31,12 +31,12 @@ class MainScreenViewModel @Inject constructor(
 
     init {
         // Load once per ViewModel, so returning from the details screen doesn't refetch
-        getList()
+        getCharacters()
     }
 
 
-    fun getList() {
-        getListUseCase.invoke()
+    fun getCharacters() {
+        getCharactersUseCase()
             .onStart { _uiState.update { it.copy(isLoading = true, error = null) } }
             .onEach { result ->
                 when (result) {

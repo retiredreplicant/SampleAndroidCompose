@@ -1,6 +1,6 @@
 package com.app.sampleandroidcompose.data.model
 
-data class ListResponse(
+data class CharacterSummary(
     val id: Int,
     val name: String? = null,
     val bio: String? = null,

@@ -6,7 +6,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.app.sampleandroidcompose.data.model.ListResponse
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals
@@ -53,7 +53,7 @@ class MainScreenContentTest {
     fun `shows character and reports clicked id`() {
         var clickedId: Int? = null
         setContent(
-            MainUiState(items = listOf(ListResponse(id = 7, name = "Batman", bio = null))),
+            MainUiState(items = listOf(CharacterSummary(id = 7, name = "Batman", bio = null))),
             onCharacterClick = { clickedId = it }
         )
 

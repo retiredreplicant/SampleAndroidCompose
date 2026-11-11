@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.app.sampleandroidcompose.R
-import com.app.sampleandroidcompose.data.model.ListResponse
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainScreenViewModel
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
@@ -52,7 +52,7 @@ fun MainScreen(
     val uiState by viewModel.uiState.collectAsState()
     MainScreenContent(
         uiState = uiState,
-        onRetry = viewModel::getList,
+        onRetry = viewModel::getCharacters,
         onCharacterClick = onCharacterClick,
         modifier = modifier
     )
@@ -122,7 +122,7 @@ fun MainScreenContent(
 
 
 @Composable
-fun ListItem(item: ListResponse, onClick: () -> Unit = {}){
+fun ListItem(item: CharacterSummary, onClick: () -> Unit = {}){
     Column(modifier = Modifier
         .fillMaxWidth()
         .shadow(.5.dp, RoundedCornerShape(12.dp))
@@ -162,13 +162,13 @@ fun ListItem(item: ListResponse, onClick: () -> Unit = {}){
 
 
 private val previewItems = listOf(
-    ListResponse(
+    CharacterSummary(
         id = 1,
         name = "Spider-Man",
         bio = "Bitten by a radioactive spider, Peter Parker gained amazing powers.",
         imageurl = null
     ),
-    ListResponse(
+    CharacterSummary(
         id = 2,
         name = "Batman",
         bio = "Billionaire Bruce Wayne fights crime in Gotham City.",

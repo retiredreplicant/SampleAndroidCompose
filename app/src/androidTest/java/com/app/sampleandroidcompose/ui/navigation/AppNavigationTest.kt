@@ -75,7 +75,7 @@ class AppNavigationTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
         composeRule.waitForIdle()
 
-        assertEquals(1, repository.listCalls)
+        assertEquals(1, repository.charactersCalls)
     }
 
     private fun openBatmanDetails() {

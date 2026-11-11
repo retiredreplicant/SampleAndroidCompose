@@ -1,10 +1,10 @@
 package com.app.sampleandroidcompose.data.repostory
 
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
 import com.app.sampleandroidcompose.data.model.ComicVineImage
 import com.app.sampleandroidcompose.data.model.ComicVineResponse
-import com.app.sampleandroidcompose.data.model.ListResponse
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
 import retrofit2.Response
@@ -16,10 +16,10 @@ class AppRepositoryImpl @Inject constructor(
 ): AppRepository {
 
 
-    override suspend fun getList(): NetworkOperation<List<ListResponse>> =
+    override suspend fun getCharacters(): NetworkOperation<List<CharacterSummary>> =
         safeApiCall({ appService.getCharacters() }) { results ->
             // Characters without an id can't be opened in the details screen, so skip them
-            results.mapNotNull { it.toListResponse() }
+            results.mapNotNull { it.toCharacterSummary() }
         }
 
     override suspend fun getCharacterDetails(id: Int): NetworkOperation<CharacterDetails> =
@@ -47,8 +47,8 @@ class AppRepositoryImpl @Inject constructor(
         NetworkOperation.Failure(reason = "Network error: ${e.message}")
     }
 
-    private fun ComicVineCharacter.toListResponse() = id?.let {
-        ListResponse(
+    private fun ComicVineCharacter.toCharacterSummary() = id?.let {
+        CharacterSummary(
             id = it,
             name = name,
             bio = deck,

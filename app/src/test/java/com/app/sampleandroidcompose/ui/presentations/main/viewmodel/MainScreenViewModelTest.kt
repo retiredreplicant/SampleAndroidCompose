@@ -1,8 +1,8 @@
 package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 
-import com.app.sampleandroidcompose.data.model.ListResponse
+import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetListUseCase
+import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
 import com.app.sampleandroidcompose.testutil.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -15,33 +15,33 @@ class MainScreenViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeAppRepository()
-    private val items = listOf(ListResponse(id = 1, name = "Batman"))
+    private val items = listOf(CharacterSummary(id = 1, name = "Batman"))
 
-    private fun createViewModel() = MainScreenViewModel(GetListUseCase(repository))
+    private fun createViewModel() = MainScreenViewModel(GetCharactersUseCase(repository))
 
     @Test
     fun `loads characters on creation`() {
-        repository.listResult = NetworkOperation.Success(items)
+        repository.charactersResult = NetworkOperation.Success(items)
 
         assertEquals(MainUiState(items = items), createViewModel().uiState.value)
     }
 
     @Test
     fun `exposes error when loading fails`() {
-        repository.listResult = NetworkOperation.Failure("Network error")
+        repository.charactersResult = NetworkOperation.Failure("Network error")
 
         assertEquals(MainUiState(error = "Network error"), createViewModel().uiState.value)
     }
 
     @Test
     fun `retry after failure loads characters`() {
-        repository.listResult = NetworkOperation.Failure("Network error")
+        repository.charactersResult = NetworkOperation.Failure("Network error")
         val viewModel = createViewModel()
 
-        repository.listResult = NetworkOperation.Success(items)
-        viewModel.getList()
+        repository.charactersResult = NetworkOperation.Success(items)
+        viewModel.getCharacters()
 
         assertEquals(MainUiState(items = items), viewModel.uiState.value)
-        assertEquals(2, repository.listCalls)
+        assertEquals(2, repository.charactersCalls)
     }
 }
