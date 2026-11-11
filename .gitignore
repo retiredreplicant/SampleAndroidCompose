@@ -1,15 +1,18 @@
 *.iml
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+local.properties
+
+# Android Studio: ignore per-user/per-machine IDE state, keep shareable settings
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
+
+# Kotlin 2.x compiler data (sessions, error logs)
+.kotlin/
+
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+*.hprof
