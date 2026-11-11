@@ -1,36 +1,41 @@
 package com.app.sampleandroidcompose.data.model
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Envelope returned by every Comic Vine API call.
  * `status_code` is 1 on success; other values (e.g. 100 = invalid API key) indicate an error.
  * `results` is a list for collection endpoints and a single object for detail endpoints.
  */
+@Serializable
 data class ComicVineResponse<T>(
-    @SerializedName("status_code") val statusCode: Int? = null,
-    @SerializedName("error") val error: String? = null,
-    @SerializedName("results") val results: T? = null
+    @SerialName("status_code") val statusCode: Int? = null,
+    val error: String? = null,
+    val results: T? = null
 )
 
+@Serializable
 data class ComicVineCharacter(
-    @SerializedName("id") val id: Int? = null,
-    @SerializedName("name") val name: String? = null,
-    @SerializedName("real_name") val realName: String? = null,
+    val id: Int? = null,
+    val name: String? = null,
+    @SerialName("real_name") val realName: String? = null,
     /** Short plain-text summary. (`description` is long HTML, so it isn't requested.) */
-    @SerializedName("deck") val deck: String? = null,
-    @SerializedName("image") val image: ComicVineImage? = null,
-    @SerializedName("count_of_issue_appearances") val countOfIssueAppearances: Int? = null,
-    @SerializedName("powers") val powers: List<ComicVinePower>? = null
+    val deck: String? = null,
+    val image: ComicVineImage? = null,
+    @SerialName("count_of_issue_appearances") val countOfIssueAppearances: Int? = null,
+    val powers: List<ComicVinePower>? = null
 )
 
+@Serializable
 data class ComicVineImage(
-    @SerializedName("screen_url") val screenUrl: String? = null,
-    @SerializedName("medium_url") val mediumUrl: String? = null,
-    @SerializedName("super_url") val superUrl: String? = null
+    @SerialName("screen_url") val screenUrl: String? = null,
+    @SerialName("medium_url") val mediumUrl: String? = null,
+    @SerialName("super_url") val superUrl: String? = null
 )
 
+@Serializable
 data class ComicVinePower(
-    @SerializedName("id") val id: Int? = null,
-    @SerializedName("name") val name: String? = null
+    val id: Int? = null,
+    val name: String? = null
 )
