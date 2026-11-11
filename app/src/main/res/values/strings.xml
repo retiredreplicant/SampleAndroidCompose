@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">SampleAndroidCompose</string>
+
+    <!-- Shared -->
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Back</string>
+
+    <!-- Character list -->
+    <string name="characters_title">Comic Characters</string>
+    <string name="characters_attribution">Data provided by Comic Vine</string>
+    <string name="character_image_description">cover</string>
+    <string name="character_no_name">no title</string>
+    <string name="character_no_bio">no bio</string>
+
+    <!-- Character details -->
+    <string name="details_unknown_name">Unknown</string>
+    <string name="details_real_name">Real name</string>
+    <string name="details_issue_appearances">Issue appearances</string>
+    <string name="details_powers">Powers</string>
+    <string name="details_label">%1$s:</string>
 </resources>

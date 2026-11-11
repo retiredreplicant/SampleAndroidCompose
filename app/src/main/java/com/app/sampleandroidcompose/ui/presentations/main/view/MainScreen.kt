@@ -1,7 +1,5 @@
 package com.app.sampleandroidcompose.ui.presentations.main.view
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,10 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -23,16 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -68,7 +64,7 @@ fun MainScreenContent(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("Comic Characters") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.characters_title)) }) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
 
@@ -86,9 +82,9 @@ fun MainScreenContent(
                             Text(
                                 text = uiState.error,
                                 textAlign = TextAlign.Center,
-                                color = Color.Gray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Button(onClick = onRetry) { Text("Retry") }
+                            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
                         }
 
                     else ->
@@ -107,9 +103,9 @@ fun MainScreenContent(
             }
 
             Text(
-                text = "Data provided by Comic Vine",
-                fontSize = 12.sp,
-                color = Color.Gray,
+                text = stringResource(R.string.characters_attribution),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(8.dp)
             )
@@ -123,40 +119,36 @@ fun MainScreenContent(
 
 @Composable
 fun ListItem(item: CharacterSummary, onClick: () -> Unit = {}){
-    Column(modifier = Modifier
-        .fillMaxWidth()
-        .shadow(.5.dp, RoundedCornerShape(12.dp))
-        .background(Color.White)
-        .clickable(onClick = onClick)
-        .padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    // ElevatedCard supplies the themed surface color, elevation, rounded shape, clipping
+    // and a ripple clipped to that shape, replacing the hand-built shadow + white background
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val placeholder = painterResource(R.drawable.placeholder_image)
+            AsyncImage(
+                model = item.imageurl,
+                contentDescription = stringResource(R.string.character_image_description),
+                placeholder = placeholder,
+                error = placeholder,
+                fallback = placeholder,
+                modifier = Modifier.fillMaxWidth().height(240.dp),
+                contentScale = ContentScale.Crop
+            )
 
-        val placeholder = painterResource(R.drawable.placeholder_image)
-        AsyncImage(
-            model = item.imageurl,
-            contentDescription = "cover",
-            placeholder = placeholder,
-            error = placeholder,
-            fallback = placeholder,
-            modifier = Modifier.fillMaxWidth().height(240.dp),
-            contentScale = ContentScale.Crop
-        )
-
-        Text(text = item.name?:"no title",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
-        Text(text = item.bio?.trim()?:"no bio",
-            fontSize = 14.sp,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            color = Color.Gray,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
-
-
+            Text(text = item.name ?: stringResource(R.string.character_no_name),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 12.dp)
+            )
+            Text(text = item.bio?.trim() ?: stringResource(R.string.character_no_bio),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 12.dp)
+            )
+        }
     }
 }
 
@@ -203,5 +195,7 @@ private fun MainScreenErrorPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun ListItemPreview() {
-    ListItem(previewItems.first())
+    SampleAndroidComposeTheme {
+        ListItem(previewItems.first())
+    }
 }

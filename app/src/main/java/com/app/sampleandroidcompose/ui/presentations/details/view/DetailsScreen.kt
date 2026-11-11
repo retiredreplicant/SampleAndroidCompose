@@ -27,9 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,7 +81,10 @@ fun DetailsScreenContent(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(
+                            painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -101,9 +104,9 @@ fun DetailsScreenContent(
                         Text(
                             text = uiState.error,
                             textAlign = TextAlign.Center,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Button(onClick = onRetry) { Text("Retry") }
+                        Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
                     }
 
                 else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -138,15 +141,15 @@ private fun CharacterDetailsBody(details: CharacterDetails) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = details.name ?: "Unknown",
+                text = details.name ?: stringResource(R.string.details_unknown_name),
                 style = MaterialTheme.typography.headlineMedium
             )
 
             details.realName?.takeIf { it.isNotBlank() }?.let {
-                DetailRow(label = "Real name", value = it)
+                DetailRow(label = stringResource(R.string.details_real_name), value = it)
             }
             details.issueAppearances?.let {
-                DetailRow(label = "Issue appearances", value = "%,d".format(it))
+                DetailRow(label = stringResource(R.string.details_issue_appearances), value = "%,d".format(it))
             }
 
             details.deck?.takeIf { it.isNotBlank() }?.let {
@@ -155,7 +158,7 @@ private fun CharacterDetailsBody(details: CharacterDetails) {
 
             if (details.powers.isNotEmpty()) {
                 Text(
-                    text = "Powers",
+                    text = stringResource(R.string.details_powers),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
@@ -173,7 +176,7 @@ private fun CharacterDetailsBody(details: CharacterDetails) {
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = "$label:", fontWeight = FontWeight.SemiBold)
+        Text(text = stringResource(R.string.details_label, label), fontWeight = FontWeight.SemiBold)
         Text(text = value)
     }
 }
