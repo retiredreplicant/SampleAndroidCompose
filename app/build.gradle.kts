@@ -1,42 +1,33 @@
+import com.android.build.api.variant.BuildConfigField
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
-
     alias(libs.plugins.hilt)
-    kotlin("kapt")
+    alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Comic Vine API key, read from local.properties (not committed to git)
+val comicVineApiKey: String = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}.getProperty("COMIC_VINE_API_KEY", "")
+
 android {
     namespace = "com.app.sampleandroidcompose"
-    compileSdk = 34
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.app.sampleandroidcompose"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         // Starts instrumented tests with HiltTestApplication so test modules can replace bindings
         testInstrumentationRunner = "com.app.sampleandroidcompose.HiltTestRunner"
-        vectorDrawables {
-            useSupportLibrary = true
-        }
-
-        // Comic Vine API key, read from local.properties (not committed to git)
-        val localProperties = Properties().apply {
-            val file = rootProject.file("local.properties")
-            if (file.exists()) file.inputStream().use { load(it) }
-        }
-        buildConfigField(
-            "String",
-            "COMIC_VINE_API_KEY",
-            "\"${localProperties.getProperty("COMIC_VINE_API_KEY", "")}\""
-        )
     }
 
     buildTypes {
@@ -49,18 +40,12 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = "1.8"
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1"
     }
     packaging {
         resources {
@@ -70,6 +55,22 @@ android {
     testOptions {
         // Lets Robolectric-based Compose tests use app resources (drawables, theme)
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+// Robolectric 4.17 reads FileDescriptor internals through jdk.internal.access,
+// which JDK 17+ doesn't export to library code by default
+tasks.withType<Test>().configureEach {
+    jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+}
+
+androidComponents {
+    onVariants { variant ->
+        // String values must include their own quotes, since they're written into BuildConfig.java literally
+        variant.buildConfigFields?.put(
+            "COMIC_VINE_API_KEY",
+            BuildConfigField("String", "\"$comicVineApiKey\"", "Comic Vine API key")
+        )
     }
 }
 
@@ -98,9 +99,9 @@ dependencies {
     implementation(libs.coil.compose)
 
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
     androidTestImplementation(libs.hilt.android.testing)
-    kaptAndroidTest(libs.hilt.compiler)
+    kspAndroidTest(libs.hilt.compiler)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
@@ -115,11 +116,4 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
-
-}
-
-// Hilt
-// Allow references to generated code
-kapt {
-    correctErrorTypes = true
 }
