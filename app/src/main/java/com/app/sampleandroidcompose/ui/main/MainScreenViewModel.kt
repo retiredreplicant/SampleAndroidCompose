@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
+package com.app.sampleandroidcompose.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

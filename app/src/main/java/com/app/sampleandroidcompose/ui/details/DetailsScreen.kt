@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.details.view
+package com.app.sampleandroidcompose.ui.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +42,6 @@ import com.app.sampleandroidcompose.R
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
-import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
-import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsViewModel
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
 

@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.details.view
+package com.app.sampleandroidcompose.ui.details
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertCountEquals
@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.DataError
-import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

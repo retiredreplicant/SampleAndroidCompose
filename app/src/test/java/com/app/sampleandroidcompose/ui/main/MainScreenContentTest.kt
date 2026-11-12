@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.main.view
+package com.app.sampleandroidcompose.ui.main
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.domain.model.DataError
-import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -41,7 +40,11 @@ class MainScreenContentTest {
         onCharacterClick: (Int) -> Unit = {}
     ) = composeRule.setContent {
         SampleAndroidComposeTheme {
-            MainScreenContent(uiState = state, onRetry = onRetry, onCharacterClick = onCharacterClick)
+            MainScreenContent(
+                uiState = state,
+                onRetry = onRetry,
+                onCharacterClick = onCharacterClick
+            )
         }
     }
 

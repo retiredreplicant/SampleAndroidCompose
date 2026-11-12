@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
+package com.app.sampleandroidcompose.ui.main
 
 import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.domain.model.DataError

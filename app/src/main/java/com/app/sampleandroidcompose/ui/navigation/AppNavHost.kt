@@ -5,8 +5,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.app.sampleandroidcompose.ui.presentations.details.view.DetailsScreen
-import com.app.sampleandroidcompose.ui.presentations.main.view.MainScreen
+import com.app.sampleandroidcompose.ui.details.DetailsScreen
+import com.app.sampleandroidcompose.ui.main.MainScreen
 import kotlinx.serialization.Serializable
 
 /** Type-safe routes. Each destination is a @Serializable type; its properties are the arguments. */

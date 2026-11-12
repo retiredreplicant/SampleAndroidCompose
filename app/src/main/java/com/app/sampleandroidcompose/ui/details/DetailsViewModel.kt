@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.ui.presentations.details.viewmodel
+package com.app.sampleandroidcompose.ui.details
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
