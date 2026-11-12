@@ -17,8 +17,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Tests the ViewModel against FakeAppRepository. The fake's `characters` is the "cache", and
+ * `refreshCharactersResult` is what the next refresh returns (saved to the cache on Success).
+ *
+ * Note: creating the ViewModel IS the action in most tests, because init { refresh() }
+ * starts loading as soon as it's created.
+ */
 class MainScreenViewModelTest {
 
+    // Replaces Dispatchers.Main (which doesn't exist in plain JVM tests) for viewModelScope
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -44,72 +52,92 @@ class MainScreenViewModelTest {
 
     @Test
     fun `loads characters on creation`() = runTest {
+        // Arrange: the next refresh will succeed with one character
         repository.refreshCharactersResult = NetworkOperation.Success(items)
+
+        // Act: create the ViewModel (init triggers refresh) and start observing, like the screen does
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
+        // Assert: not loading, no error, and the characters are shown
         assertEquals(MainUiState(items = items), viewModel.uiState.value)
     }
 
     @Test
     fun `shows loading while the first refresh is in flight`() = runTest {
-        repository.pendingCharacters = CompletableDeferred()   // never completed
+        // Arrange: make the refresh hang. A CompletableDeferred that is never completed
+        // suspends forever, like a request that hasn't answered yet
+        repository.pendingCharacters = CompletableDeferred()
+
+        // Act
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
+        // Assert: nothing cached and still waiting, so the screen shows the loading indicator
         assertEquals(MainUiState(isLoading = true), viewModel.uiState.value)
     }
 
     @Test
     fun `exposes error when refresh fails and nothing is cached`() = runTest {
+        // Arrange: empty cache, and the refresh will fail (e.g. offline on first launch)
         repository.refreshCharactersResult = NetworkOperation.Failure(DataError.Network)
+
+        // Act
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
+        // Assert: no items and an error, so the screen shows the error with a Retry button
         assertEquals(MainUiState(error = DataError.Network), viewModel.uiState.value)
     }
 
     @Test
     fun `keeps showing cached characters when refresh fails`() = runTest {
-        // Saved by an earlier session; now the device is offline
+        // Arrange: characters saved by an earlier session; now the device is offline
         repository.characters.value = items
         repository.refreshCharactersResult = NetworkOperation.Failure(DataError.Network)
+
+        // Act
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
-        // The error is reported, but the items are still there, so the screen shows the list
+        // Assert: the error is reported, but the items are still there, so the screen shows the list
         assertEquals(MainUiState(items = items, error = DataError.Network), viewModel.uiState.value)
     }
 
     @Test
     fun `retry after failure loads characters`() = runTest {
+        // Arrange: the first refresh fails, leaving the screen in the error state
         repository.refreshCharactersResult = NetworkOperation.Failure(DataError.Network)
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
+        // Act: the network comes back and the user taps Retry
         repository.refreshCharactersResult = NetworkOperation.Success(items)
         viewModel.refresh()
 
+        // Assert: the error is cleared and the characters are shown...
         assertEquals(MainUiState(items = items), viewModel.uiState.value)
+        // ...and the repository was asked twice (once from init, once from Retry)
         assertEquals(2, repository.refreshCharactersCalls)
     }
 
     @Test
     fun `retry cancels the request still in flight`() = runTest {
-        // The first request hangs, like a slow network
+        // Arrange: the first request hangs, like a slow network
         val slowRequest = CompletableDeferred<NetworkOperation<List<CharacterSummary>>>()
         repository.pendingCharacters = slowRequest
         val viewModel = createViewModel()
         collectUiState(viewModel)
 
-        // The user taps Retry, and this time the request succeeds right away
+        // Act: the user taps Retry, and this time the request succeeds right away
         repository.pendingCharacters = null
         repository.refreshCharactersResult = NetworkOperation.Success(items)
         viewModel.refresh()
 
-        // The slow first request finally fails. It was cancelled, so it must not overwrite the result
+        // ...then the slow first request finally fails. It was cancelled, so it must not overwrite the result
         slowRequest.complete(NetworkOperation.Failure(DataError.Network))
 
+        // Assert: the screen still shows Retry's success, not the stale failure
         assertEquals(MainUiState(items = items), viewModel.uiState.value)
     }
 }
