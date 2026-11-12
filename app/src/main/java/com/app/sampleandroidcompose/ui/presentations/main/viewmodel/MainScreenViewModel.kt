@@ -7,12 +7,11 @@ import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class MainUiState(
@@ -30,6 +29,8 @@ class MainScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState = _uiState.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init {
         // Load once per ViewModel, so returning from the details screen doesn't refetch
         getCharacters()
@@ -37,21 +38,20 @@ class MainScreenViewModel @Inject constructor(
 
 
     fun getCharacters() {
-        getCharactersUseCase()
-            .onStart { _uiState.update { it.copy(isLoading = true, error = null) } }
-            .onEach { result ->
+        // Replace any request still in flight, so only the latest result updates the state
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            val result = getCharactersUseCase()
+            _uiState.update {
                 when (result) {
-                    is NetworkOperation.Failure -> _uiState.update {
-                        it.copy(isLoading = false, error = result.error)
-                    }
-                    is NetworkOperation.Loading -> _uiState.update {
-                        it.copy(isLoading = true)
-                    }
-                    is NetworkOperation.Success -> _uiState.update {
+                    is NetworkOperation.Success ->
                         it.copy(isLoading = false, items = result.data, error = null)
-                    }
+                    is NetworkOperation.Failure ->
+                        it.copy(isLoading = false, error = result.error)
                 }
-            }.launchIn(viewModelScope)
+            }
+        }
     }
 
 

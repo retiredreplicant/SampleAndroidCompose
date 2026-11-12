@@ -10,12 +10,11 @@ import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharacterDetailsUseCase
 import com.app.sampleandroidcompose.ui.navigation.DetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** No details and no error means the screen is loading. */
@@ -36,24 +35,25 @@ class DetailsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(DetailsUiState())
     val uiState = _uiState.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init {
         load()
     }
 
     fun load() {
-        getCharacterDetailsUseCase(characterId)
-            .onStart { _uiState.update { it.copy(error = null) } }
-            .onEach { result ->
+        // Replace any request still in flight, so only the latest result updates the state
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _uiState.update { it.copy(error = null) }
+            val result = getCharacterDetailsUseCase(characterId)
+            _uiState.update {
                 when (result) {
-                    is NetworkOperation.Failure -> _uiState.update {
-                        it.copy(error = result.error)
-                    }
-                    is NetworkOperation.Loading -> Unit
-                    is NetworkOperation.Success -> _uiState.update {
-                        it.copy(details = result.data, error = null)
-                    }
+                    is NetworkOperation.Success -> it.copy(details = result.data, error = null)
+                    is NetworkOperation.Failure -> it.copy(error = result.error)
                 }
-            }.launchIn(viewModelScope)
+            }
+        }
     }
 
 }
