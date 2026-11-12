@@ -5,11 +5,19 @@ import com.app.sampleandroidcompose.data.model.CharacterSummary
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
 import com.app.sampleandroidcompose.data.model.ComicVineImage
 import com.app.sampleandroidcompose.data.model.ComicVineResponse
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
+import kotlinx.serialization.SerializationException
 import retrofit2.Response
 import java.io.IOException
+import java.net.HttpURLConnection.HTTP_FORBIDDEN
+import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 import javax.inject.Inject
+
+// Comic Vine status_code values (https://comicvine.gamespot.com/api/documentation)
+private const val STATUS_OK = 1
+private const val STATUS_NOT_FOUND = 101
 
 class AppRepositoryImpl @Inject constructor(
     private val appService: AppService
@@ -33,18 +41,29 @@ class AppRepositoryImpl @Inject constructor(
         val body = response.body()
         val results = body?.results
         when {
+            // Comic Vine answers an invalid API key with 401
+            response.code() == HTTP_UNAUTHORIZED || response.code() == HTTP_FORBIDDEN ->
+                NetworkOperation.Failure(DataError.Unauthorized)
             !response.isSuccessful ->
-                NetworkOperation.Failure(reason = "Server error ${response.code()}")
+                NetworkOperation.Failure(DataError.Server(response.code()))
+            body == null ->
+                NetworkOperation.Failure(DataError.InvalidResponse)
             // Comic Vine reports API errors in the body via status_code
-            body == null || body.statusCode != 1 ->
-                NetworkOperation.Failure(reason = body?.error ?: "Unexpected response")
+            body.statusCode == STATUS_NOT_FOUND ->
+                NetworkOperation.Failure(DataError.NotFound)
+            body.statusCode != STATUS_OK ->
+                NetworkOperation.Failure(DataError.Api(body.statusCode, body.error))
             results == null ->
-                NetworkOperation.Failure(reason = "Unexpected response")
+                NetworkOperation.Failure(DataError.InvalidResponse)
             else ->
                 NetworkOperation.Success(data = transform(results))
         }
-    } catch (e: IOException) {
-        NetworkOperation.Failure(reason = "Network error: ${e.message}")
+    } catch (_: IOException) {
+        NetworkOperation.Failure(DataError.Network)
+    } catch (_: SerializationException) {
+        // The body didn't match our models. Comic Vine reports some errors with "results": []
+        // where an object is expected, so decoding fails before status_code can be checked
+        NetworkOperation.Failure(DataError.InvalidResponse)
     }
 
     private fun ComicVineCharacter.toCharacterSummary() = id?.let {

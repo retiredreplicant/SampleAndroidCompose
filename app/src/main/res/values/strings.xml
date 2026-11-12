@@ -18,4 +18,12 @@
     <string name="details_issue_appearances">Issue appearances</string>
     <string name="details_powers">Powers</string>
     <string name="details_label">%1$s:</string>
+
+    <!-- Errors -->
+    <string name="error_network">Couldn\'t connect. Check your internet connection.</string>
+    <string name="error_unauthorized">Access denied. Check the Comic Vine API key.</string>
+    <string name="error_server">The server had a problem (%1$d). Please try again later.</string>
+    <string name="error_not_found">That character couldn\'t be found.</string>
+    <string name="error_api">Comic Vine returned an error: %1$s</string>
+    <string name="error_invalid_response">Received an unexpected response from the server.</string>
 </resources>

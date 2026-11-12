@@ -1,6 +1,7 @@
 package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 
 import com.app.sampleandroidcompose.data.model.CharacterSummary
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
@@ -28,14 +29,14 @@ class MainScreenViewModelTest {
 
     @Test
     fun `exposes error when loading fails`() {
-        repository.charactersResult = NetworkOperation.Failure("Network error")
+        repository.charactersResult = NetworkOperation.Failure(DataError.Network)
 
-        assertEquals(MainUiState(error = "Network error"), createViewModel().uiState.value)
+        assertEquals(MainUiState(error = DataError.Network), createViewModel().uiState.value)
     }
 
     @Test
     fun `retry after failure loads characters`() {
-        repository.charactersResult = NetworkOperation.Failure("Network error")
+        repository.charactersResult = NetworkOperation.Failure(DataError.Network)
         val viewModel = createViewModel()
 
         repository.charactersResult = NetworkOperation.Success(items)

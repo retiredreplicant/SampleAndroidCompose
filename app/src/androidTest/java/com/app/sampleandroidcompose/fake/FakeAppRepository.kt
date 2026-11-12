@@ -2,6 +2,7 @@ package com.app.sampleandroidcompose.fake
 
 import com.app.sampleandroidcompose.data.model.CharacterDetails
 import com.app.sampleandroidcompose.data.model.CharacterSummary
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.repostory.AppRepository
 import java.util.Collections
@@ -37,6 +38,6 @@ class FakeAppRepository @Inject constructor() : AppRepository {
     override suspend fun getCharacterDetails(id: Int): NetworkOperation<CharacterDetails> {
         requestedDetailIds += id
         return details[id]?.let { NetworkOperation.Success(it) }
-            ?: NetworkOperation.Failure("Unknown character $id")
+            ?: NetworkOperation.Failure(DataError.NotFound)
     }
 }

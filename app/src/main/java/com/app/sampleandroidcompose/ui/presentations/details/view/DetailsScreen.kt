@@ -40,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.app.sampleandroidcompose.R
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.network.DataError
+import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsViewModel
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
@@ -102,7 +104,7 @@ fun DetailsScreenContent(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = uiState.error,
+                            text = uiState.error.message(),
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -234,6 +236,6 @@ private fun DetailsScreenLoadingPreview() {
 @Composable
 private fun DetailsScreenErrorPreview() {
     SampleAndroidComposeTheme {
-        DetailsScreenContent(uiState = DetailsUiState(error = "Unable to load character"), onBack = {}, onRetry = {})
+        DetailsScreenContent(uiState = DetailsUiState(error = DataError.NotFound), onBack = {}, onRetry = {})
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals
@@ -73,9 +74,9 @@ class DetailsScreenContentTest {
     @Test
     fun `shows error and retry invokes callback`() {
         var retries = 0
-        setContent(DetailsUiState(error = "Unable to load"), onRetry = { retries++ })
+        setContent(DetailsUiState(error = DataError.NotFound), onRetry = { retries++ })
 
-        composeRule.onNodeWithText("Unable to load").assertIsDisplayed()
+        composeRule.onNodeWithText("That character couldn't be found.").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").performClick()
 
         assertEquals(1, retries)

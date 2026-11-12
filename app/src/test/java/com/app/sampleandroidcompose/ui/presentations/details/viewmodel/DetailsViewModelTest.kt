@@ -2,6 +2,7 @@ package com.app.sampleandroidcompose.ui.presentations.details.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharacterDetailsUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
@@ -39,14 +40,14 @@ class DetailsViewModelTest {
 
     @Test
     fun `exposes error when loading fails`() {
-        repository.detailsResult = NetworkOperation.Failure("Server error 500")
+        repository.detailsResult = NetworkOperation.Failure(DataError.Server(500))
 
-        assertEquals(DetailsUiState(error = "Server error 500"), createViewModel().uiState.value)
+        assertEquals(DetailsUiState(error = DataError.Server(500)), createViewModel().uiState.value)
     }
 
     @Test
     fun `retry after failure clears error and loads details`() {
-        repository.detailsResult = NetworkOperation.Failure("Server error 500")
+        repository.detailsResult = NetworkOperation.Failure(DataError.Server(500))
         val viewModel = createViewModel()
 
         repository.detailsResult = NetworkOperation.Success(details)

@@ -3,6 +3,7 @@ package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.sampleandroidcompose.data.model.CharacterSummary
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,7 +18,7 @@ import javax.inject.Inject
 data class MainUiState(
     val isLoading: Boolean = false,
     val items: List<CharacterSummary> = emptyList(),
-    val error: String? = null
+    val error: DataError? = null
 )
 
 @HiltViewModel
@@ -41,7 +42,7 @@ class MainScreenViewModel @Inject constructor(
             .onEach { result ->
                 when (result) {
                     is NetworkOperation.Failure -> _uiState.update {
-                        it.copy(isLoading = false, error = result.reason)
+                        it.copy(isLoading = false, error = result.error)
                     }
                     is NetworkOperation.Loading -> _uiState.update {
                         it.copy(isLoading = true)

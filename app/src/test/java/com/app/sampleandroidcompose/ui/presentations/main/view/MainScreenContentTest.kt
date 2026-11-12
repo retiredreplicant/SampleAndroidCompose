@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.app.sampleandroidcompose.data.model.CharacterSummary
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals
@@ -41,9 +42,9 @@ class MainScreenContentTest {
     @Test
     fun `shows error and retry invokes callback`() {
         var retries = 0
-        setContent(MainUiState(error = "Network error"), onRetry = { retries++ })
+        setContent(MainUiState(error = DataError.Network), onRetry = { retries++ })
 
-        composeRule.onNodeWithText("Network error").assertIsDisplayed()
+        composeRule.onNodeWithText("Couldn't connect. Check your internet connection.").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").performClick()
 
         assertEquals(1, retries)

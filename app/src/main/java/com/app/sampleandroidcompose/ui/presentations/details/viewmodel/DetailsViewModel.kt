@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.app.sampleandroidcompose.data.model.CharacterDetails
+import com.app.sampleandroidcompose.data.network.DataError
 import com.app.sampleandroidcompose.data.network.NetworkOperation
 import com.app.sampleandroidcompose.data.usecase.GetCharacterDetailsUseCase
 import com.app.sampleandroidcompose.ui.navigation.DetailsRoute
@@ -20,7 +21,7 @@ import javax.inject.Inject
 /** No details and no error means the screen is loading. */
 data class DetailsUiState(
     val details: CharacterDetails? = null,
-    val error: String? = null
+    val error: DataError? = null
 )
 
 @HiltViewModel
@@ -45,7 +46,7 @@ class DetailsViewModel @Inject constructor(
             .onEach { result ->
                 when (result) {
                     is NetworkOperation.Failure -> _uiState.update {
-                        it.copy(error = result.reason)
+                        it.copy(error = result.error)
                     }
                     is NetworkOperation.Loading -> Unit
                     is NetworkOperation.Success -> _uiState.update {
