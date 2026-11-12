@@ -6,6 +6,7 @@ import com.app.sampleandroidcompose.domain.model.NetworkOperation
 import com.app.sampleandroidcompose.domain.usecase.GetCharactersUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
 import com.app.sampleandroidcompose.testutil.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -44,5 +45,23 @@ class MainScreenViewModelTest {
 
         assertEquals(MainUiState(items = items), viewModel.uiState.value)
         assertEquals(2, repository.charactersCalls)
+    }
+
+    @Test
+    fun `retry cancels the request still in flight`() {
+        // The first request hangs, like a slow network
+        val slowRequest = CompletableDeferred<NetworkOperation<List<CharacterSummary>>>()
+        repository.pendingCharacters = slowRequest
+        val viewModel = createViewModel()
+
+        // The user taps Retry, and this time the request succeeds right away
+        repository.pendingCharacters = null
+        repository.charactersResult = NetworkOperation.Success(items)
+        viewModel.getCharacters()
+
+        // The slow first request finally fails. It was cancelled, so it must not overwrite the result
+        slowRequest.complete(NetworkOperation.Failure(DataError.Network))
+
+        assertEquals(MainUiState(items = items), viewModel.uiState.value)
     }
 }
