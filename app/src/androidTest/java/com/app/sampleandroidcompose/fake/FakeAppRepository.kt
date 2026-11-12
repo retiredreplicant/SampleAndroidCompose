@@ -5,6 +5,10 @@ import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.domain.model.NetworkOperation
 import com.app.sampleandroidcompose.domain.repository.AppRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -12,6 +16,7 @@ import javax.inject.Singleton
 /**
  * Fixed data, because MainActivity launches (and the list starts loading)
  * before a test method gets a chance to configure anything.
+ * Mimics the offline-first repository: the cache starts empty, and refresh… fills it.
  */
 @Singleton
 class FakeAppRepository @Inject constructor() : AppRepository {
@@ -25,19 +30,30 @@ class FakeAppRepository @Inject constructor() : AppRepository {
         2 to CharacterDetails(id = 2, name = "Robin", realName = "Dick Grayson")
     )
 
-    @Volatile
-    var charactersCalls = 0
-        private set
-    val requestedDetailIds: MutableList<Int> = Collections.synchronizedList(mutableListOf())
+    // The in-memory "cache" the screens observe
+    private val cachedCharacters = MutableStateFlow<List<CharacterSummary>>(emptyList())
+    private val cachedDetails = MutableStateFlow<Map<Int, CharacterDetails>>(emptyMap())
 
-    override suspend fun getCharacters(): NetworkOperation<List<CharacterSummary>> {
-        charactersCalls++
-        return NetworkOperation.Success(characters)
+    // Read by the test thread while the app's coroutines write them, hence the thread-safe types
+    @Volatile
+    var refreshCharactersCalls = 0
+        private set
+    val refreshedDetailIds: MutableList<Int> = Collections.synchronizedList(mutableListOf())
+
+    override fun observeCharacters(): Flow<List<CharacterSummary>> = cachedCharacters
+
+    override suspend fun refreshCharacters(): NetworkOperation<Unit> {
+        refreshCharactersCalls++
+        cachedCharacters.value = characters
+        return NetworkOperation.Success(Unit)
     }
 
-    override suspend fun getCharacterDetails(id: Int): NetworkOperation<CharacterDetails> {
-        requestedDetailIds += id
-        return details[id]?.let { NetworkOperation.Success(it) }
-            ?: NetworkOperation.Failure(DataError.NotFound)
+    override fun observeCharacterDetails(id: Int): Flow<CharacterDetails?> = cachedDetails.map { it[id] }
+
+    override suspend fun refreshCharacterDetails(id: Int): NetworkOperation<Unit> {
+        refreshedDetailIds += id
+        val found = details[id] ?: return NetworkOperation.Failure(DataError.NotFound)
+        cachedDetails.update { it + (id to found) }
+        return NetworkOperation.Success(Unit)
     }
 }

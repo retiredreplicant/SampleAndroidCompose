@@ -50,7 +50,7 @@ fun MainScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     MainScreenContent(
         uiState = uiState,
-        onRetry = viewModel::getCharacters,
+        onRetry = viewModel::refresh,
         onCharacterClick = onCharacterClick,
         modifier = modifier
     )

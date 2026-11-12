@@ -6,26 +6,57 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.domain.model.NetworkOperation
 import com.app.sampleandroidcompose.domain.repository.AppRepository
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
+/**
+ * In-memory stand-in for the offline-first repository. The "cache" is a pair of StateFlows:
+ * observe… functions return them, and a successful refresh… writes into them, so observers get
+ * the new data the same way they would from Room.
+ */
 class FakeAppRepository : AppRepository {
-    var charactersResult: NetworkOperation<List<CharacterSummary>> = NetworkOperation.Success(emptyList())
-    var detailsResult: NetworkOperation<CharacterDetails> = NetworkOperation.Failure(DataError.NotFound)
+
+    // ---- The cache. Tests can also fill these directly to simulate data saved earlier ----
+    val characters = MutableStateFlow<List<CharacterSummary>>(emptyList())
+    val details = MutableStateFlow<Map<Int, CharacterDetails>>(emptyMap())
+
+    // ---- What the next refresh "downloads". On Success, the data is saved into the cache ----
+    var refreshCharactersResult: NetworkOperation<List<CharacterSummary>> = NetworkOperation.Success(emptyList())
+    var refreshDetailsResult: NetworkOperation<CharacterDetails> = NetworkOperation.Failure(DataError.NotFound)
 
     /**
-     * When set, getCharacters() suspends until the test completes this deferred,
-     * simulating a request that is still in flight. When null, charactersResult is returned immediately.
+     * When set, refreshCharacters() suspends until the test completes this deferred,
+     * simulating a request that is still in flight. When null, refreshCharactersResult is used immediately.
      */
     var pendingCharacters: CompletableDeferred<NetworkOperation<List<CharacterSummary>>>? = null
 
-    var charactersCalls = 0
+    // ---- Records of what was called, for assertions ----
+    var refreshCharactersCalls = 0
         private set
-    val requestedDetailIds = mutableListOf<Int>()
+    val refreshedDetailIds = mutableListOf<Int>()
 
-    override suspend fun getCharacters(): NetworkOperation<List<CharacterSummary>> {
-        charactersCalls++
-        return pendingCharacters?.await() ?: charactersResult
+    override fun observeCharacters(): Flow<List<CharacterSummary>> = characters
+
+    override suspend fun refreshCharacters(): NetworkOperation<Unit> {
+        refreshCharactersCalls++
+        val result = pendingCharacters?.await() ?: refreshCharactersResult
+        return result.saveOnSuccess { characters.value = it }
     }
 
-    override suspend fun getCharacterDetails(id: Int) =
-        detailsResult.also { requestedDetailIds += id }
+    // map: from the whole details map, emit only this character's entry (null if not cached)
+    override fun observeCharacterDetails(id: Int): Flow<CharacterDetails?> = details.map { it[id] }
+
+    override suspend fun refreshCharacterDetails(id: Int): NetworkOperation<Unit> {
+        refreshedDetailIds += id
+        // `+` on a Map returns a new map with this entry added or replaced
+        return refreshDetailsResult.saveOnSuccess { saved -> details.update { it + (id to saved) } }
+    }
+
+    private inline fun <T> NetworkOperation<T>.saveOnSuccess(save: (T) -> Unit): NetworkOperation<Unit> =
+        when (this) {
+            is NetworkOperation.Success -> { save(data); NetworkOperation.Success(Unit) }
+            is NetworkOperation.Failure -> NetworkOperation.Failure(error)
+        }
 }

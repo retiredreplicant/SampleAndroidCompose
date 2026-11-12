@@ -7,13 +7,16 @@ import androidx.navigation.toRoute
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.domain.model.NetworkOperation
-import com.app.sampleandroidcompose.domain.usecase.GetCharacterDetailsUseCase
+import com.app.sampleandroidcompose.domain.usecase.ObserveCharacterDetailsUseCase
+import com.app.sampleandroidcompose.domain.usecase.RefreshCharacterDetailsUseCase
 import com.app.sampleandroidcompose.ui.navigation.DetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,34 +29,45 @@ data class DetailsUiState(
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val getCharacterDetailsUseCase: GetCharacterDetailsUseCase
+    observeCharacterDetails: ObserveCharacterDetailsUseCase,
+    private val refreshCharacterDetails: RefreshCharacterDetailsUseCase
 ) : ViewModel() {
 
-    // Navigation stores the route's arguments in the SavedStateHandle
+    // Navigation stores the route's arguments in the SavedStateHandle.
+    // Declared before uiState: properties are initialized top to bottom, and uiState uses it
     private val characterId = savedStateHandle.toRoute<DetailsRoute>().characterId
 
-    private val _uiState = MutableStateFlow(DetailsUiState())
-    val uiState = _uiState.asStateFlow()
+    /** Why the last refresh failed, or null if it didn't (or hasn't finished). */
+    private val refreshError = MutableStateFlow<DataError?>(null)
 
-    private var loadJob: Job? = null
+    /*
+     * Derived from the cached details (null until downloaded once) and the last refresh error,
+     * like MainScreenViewModel. When cached details exist, a failed refresh still shows them,
+     * because the screen checks details first.
+     */
+    val uiState: StateFlow<DetailsUiState> =
+        combine(observeCharacterDetails(characterId), refreshError) { details, error ->
+            DetailsUiState(details = details, error = error)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DetailsUiState()
+        )
+
+    private var refreshJob: Job? = null
 
     init {
-        load()
+        refresh()
     }
 
-    fun load() {
-        // Replace any request still in flight, so only the latest result updates the state
-        loadJob?.cancel()
-        loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(error = null) }
-            val result = getCharacterDetailsUseCase(characterId)
-            _uiState.update {
-                when (result) {
-                    is NetworkOperation.Success -> it.copy(details = result.data, error = null)
-                    is NetworkOperation.Failure -> it.copy(error = result.error)
-                }
-            }
+    /** Downloads fresh details; the screen updates automatically when they're saved. Also used by Retry. */
+    fun refresh() {
+        // Replace any refresh still in flight, so only the latest result updates the state
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            refreshError.value = null
+            val result = refreshCharacterDetails(characterId)
+            refreshError.value = (result as? NetworkOperation.Failure)?.error
         }
     }
-
 }

@@ -1,5 +1,9 @@
 package com.app.sampleandroidcompose.data.repository
 
+import com.app.sampleandroidcompose.data.local.CharacterDao
+import com.app.sampleandroidcompose.data.local.CharacterDetailsEntity
+import com.app.sampleandroidcompose.data.local.CharacterEntity
+import com.app.sampleandroidcompose.data.local.toDomain
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
@@ -9,6 +13,8 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.domain.model.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
 import com.app.sampleandroidcompose.domain.repository.AppRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
 import java.io.IOException
@@ -20,19 +26,47 @@ import javax.inject.Inject
 private const val STATUS_OK = 1
 private const val STATUS_NOT_FOUND = 101
 
+/**
+ * Offline-first implementation: the UI reads from Room, and the network only refreshes Room.
+ * Model conversions: ComicVineCharacter (network DTO) → entity (saved) → domain model (read).
+ */
 class AppRepositoryImpl @Inject constructor(
-    private val appService: AppService
+    private val appService: AppService,
+    private val characterDao: CharacterDao
 ): AppRepository {
 
+    // map transforms each list the database emits into domain models (Flow's map, not List's map)
+    override fun observeCharacters(): Flow<List<CharacterSummary>> =
+        characterDao.observeCharacters().map { entities -> entities.map { it.toDomain() } }
 
-    override suspend fun getCharacters(): NetworkOperation<List<CharacterSummary>> =
+    override suspend fun refreshCharacters(): NetworkOperation<Unit> =
         safeApiCall({ appService.getCharacters() }) { results ->
-            // Characters without an id can't be opened in the details screen, so skip them
-            results.mapNotNull { it.toCharacterSummary() }
-        }
+            // mapIndexedNotNull passes each item's index (its position in the response) and drops
+            // nulls. Characters without an id are skipped: id is the primary key, and the details
+            // screen needs it
+            results.mapIndexedNotNull { index, character -> character.toCharacterEntity(position = index) }
+        }.saveOnSuccess { characterDao.replaceCharacters(it) }
 
-    override suspend fun getCharacterDetails(id: Int): NetworkOperation<CharacterDetails> =
-        safeApiCall({ appService.getCharacter(id) }) { it.toCharacterDetails(id) }
+    override fun observeCharacterDetails(id: Int): Flow<CharacterDetails?> =
+        characterDao.observeCharacterDetails(id).map { it?.toDomain() }
+
+    override suspend fun refreshCharacterDetails(id: Int): NetworkOperation<Unit> =
+        safeApiCall({ appService.getCharacter(id) }) { it.toCharacterDetailsEntity(fallbackId = id) }
+            .saveOnSuccess { characterDao.upsertCharacterDetails(it) }
+
+    /**
+     * If the download succeeded, saves the data and reports plain success; a failure is passed on.
+     * Callers don't receive the data itself, because it reaches them through the observe… Flows.
+     */
+    private suspend fun <T> NetworkOperation<T>.saveOnSuccess(
+        save: suspend (T) -> Unit
+    ): NetworkOperation<Unit> = when (this) {
+        is NetworkOperation.Success -> {
+            save(data)
+            NetworkOperation.Success(Unit)
+        }
+        is NetworkOperation.Failure -> NetworkOperation.Failure(error)
+    }
 
     private suspend fun <T, R> safeApiCall(
         call: suspend () -> Response<ComicVineResponse<T>>,
@@ -67,16 +101,18 @@ class AppRepositoryImpl @Inject constructor(
         NetworkOperation.Failure(DataError.InvalidResponse)
     }
 
-    private fun ComicVineCharacter.toCharacterSummary() = id?.let {
-        CharacterSummary(
+    // Network DTO → database entity
+    private fun ComicVineCharacter.toCharacterEntity(position: Int) = id?.let {
+        CharacterEntity(
             id = it,
             name = name,
             bio = deck,
-            imageurl = image.bestUrl()
+            imageUrl = image.bestUrl(),
+            position = position
         )
     }
 
-    private fun ComicVineCharacter.toCharacterDetails(fallbackId: Int) = CharacterDetails(
+    private fun ComicVineCharacter.toCharacterDetailsEntity(fallbackId: Int) = CharacterDetailsEntity(
         id = id ?: fallbackId,
         name = name,
         realName = realName,

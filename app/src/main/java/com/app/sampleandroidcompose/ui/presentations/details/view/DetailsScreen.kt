@@ -57,7 +57,7 @@ fun DetailsScreen(
     DetailsScreenContent(
         uiState = uiState,
         onBack = onBack,
-        onRetry = viewModel::load,
+        onRetry = viewModel::refresh,
         modifier = modifier
     )
 }

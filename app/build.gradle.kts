@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.room3)
 }
 
 // Comic Vine API key, read from local.properties (not committed to git)
@@ -62,6 +63,12 @@ android {
         // Lets Robolectric-based Compose tests use app resources (drawables, theme)
         unitTests.isIncludeAndroidResources = true
     }
+}
+
+// Room writes a JSON description of the database schema for each version here.
+// Commit these files: they let Room auto-generate migrations and test them when tables change
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 // Robolectric 4.17 reads FileDescriptor internals through jdk.internal.access,
@@ -123,4 +130,10 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
+
+    // Room: SQLite database with compile-time checked queries. KSP generates the DAO implementations
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+    // Android's built-in SQLite, used as Room's driver
+    implementation(libs.androidx.sqlite.framework)
 }

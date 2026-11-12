@@ -48,7 +48,7 @@ class AppNavigationTest {
         openBatmanDetails()
 
         composeRule.onNodeWithText("Bruce Wayne").assertIsDisplayed()
-        assertEquals(listOf(1), repository.requestedDetailIds.toList())
+        assertEquals(listOf(1), repository.refreshedDetailIds.toList())
     }
 
     @Test
@@ -75,7 +75,7 @@ class AppNavigationTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
         composeRule.waitForIdle()
 
-        assertEquals(1, repository.charactersCalls)
+        assertEquals(1, repository.refreshCharactersCalls)
     }
 
     private fun openBatmanDetails() {
