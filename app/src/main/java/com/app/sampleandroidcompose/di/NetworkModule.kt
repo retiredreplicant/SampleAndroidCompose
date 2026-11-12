@@ -99,7 +99,7 @@ object NetworkModule {
 
 
     @Provides
-    fun providesQuoteService(retrofit: Retrofit): AppService {
+    fun provideAppService(retrofit: Retrofit): AppService {
         return retrofit.create(AppService::class.java)
     }
 }

@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.data.network
+package com.app.sampleandroidcompose.domain.model
 
 /** Why a data request failed. The UI layer decides how to describe each case to the user. */
 sealed interface DataError {

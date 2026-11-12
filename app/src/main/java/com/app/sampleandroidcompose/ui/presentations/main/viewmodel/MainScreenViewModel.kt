@@ -2,10 +2,10 @@ package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.app.sampleandroidcompose.data.model.CharacterSummary
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
+import com.app.sampleandroidcompose.domain.model.CharacterSummary
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.usecase.GetCharactersUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

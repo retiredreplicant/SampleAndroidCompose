@@ -3,7 +3,7 @@ package com.app.sampleandroidcompose.ui.common
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.app.sampleandroidcompose.R
-import com.app.sampleandroidcompose.data.network.DataError
+import com.app.sampleandroidcompose.domain.model.DataError
 
 /** The user-facing message for a [DataError]. */
 @Composable

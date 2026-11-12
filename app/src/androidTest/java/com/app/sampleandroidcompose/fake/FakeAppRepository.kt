@@ -1,10 +1,10 @@
 package com.app.sampleandroidcompose.fake
 
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.model.CharacterSummary
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.repostory.AppRepository
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.CharacterSummary
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.repository.AppRepository
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton

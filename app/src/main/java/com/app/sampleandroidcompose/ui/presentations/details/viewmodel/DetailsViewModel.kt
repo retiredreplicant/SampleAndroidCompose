@@ -4,10 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetCharacterDetailsUseCase
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.usecase.GetCharacterDetailsUseCase
 import com.app.sampleandroidcompose.ui.navigation.DetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job

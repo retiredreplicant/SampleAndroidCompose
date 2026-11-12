@@ -1,9 +1,9 @@
 package com.app.sampleandroidcompose.ui.presentations.main.viewmodel
 
-import com.app.sampleandroidcompose.data.model.CharacterSummary
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetCharactersUseCase
+import com.app.sampleandroidcompose.domain.model.CharacterSummary
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.usecase.GetCharactersUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
 import com.app.sampleandroidcompose.testutil.MainDispatcherRule
 import org.junit.Assert.assertEquals

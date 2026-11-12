@@ -39,8 +39,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.app.sampleandroidcompose.R
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.network.DataError
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsViewModel

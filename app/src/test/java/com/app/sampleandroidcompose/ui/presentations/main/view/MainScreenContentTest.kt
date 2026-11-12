@@ -6,8 +6,8 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.app.sampleandroidcompose.data.model.CharacterSummary
-import com.app.sampleandroidcompose.data.network.DataError
+import com.app.sampleandroidcompose.domain.model.CharacterSummary
+import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.presentations.main.viewmodel.MainUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals

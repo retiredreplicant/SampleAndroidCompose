@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.network.DataError
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.presentations.details.viewmodel.DetailsUiState
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 import org.junit.Assert.assertEquals

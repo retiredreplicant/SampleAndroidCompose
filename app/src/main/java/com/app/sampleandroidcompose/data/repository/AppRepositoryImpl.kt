@@ -1,13 +1,14 @@
-package com.app.sampleandroidcompose.data.repostory
+package com.app.sampleandroidcompose.data.repository
 
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.model.CharacterSummary
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.data.model.ComicVineCharacter
 import com.app.sampleandroidcompose.data.model.ComicVineImage
 import com.app.sampleandroidcompose.data.model.ComicVineResponse
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
 import com.app.sampleandroidcompose.data.services.AppService
+import com.app.sampleandroidcompose.domain.repository.AppRepository
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
 import java.io.IOException

@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.data.model
+package com.app.sampleandroidcompose.domain.model
 
 data class CharacterSummary(
     val id: Int,

@@ -1,8 +1,8 @@
-package com.app.sampleandroidcompose.data.usecase
+package com.app.sampleandroidcompose.domain.usecase
 
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.repostory.AppRepository
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.repository.AppRepository
 import javax.inject.Inject
 
 

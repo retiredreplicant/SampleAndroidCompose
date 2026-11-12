@@ -1,10 +1,10 @@
 package com.app.sampleandroidcompose.ui.presentations.details.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import com.app.sampleandroidcompose.data.model.CharacterDetails
-import com.app.sampleandroidcompose.data.network.DataError
-import com.app.sampleandroidcompose.data.network.NetworkOperation
-import com.app.sampleandroidcompose.data.usecase.GetCharacterDetailsUseCase
+import com.app.sampleandroidcompose.domain.model.CharacterDetails
+import com.app.sampleandroidcompose.domain.model.DataError
+import com.app.sampleandroidcompose.domain.model.NetworkOperation
+import com.app.sampleandroidcompose.domain.usecase.GetCharacterDetailsUseCase
 import com.app.sampleandroidcompose.testutil.FakeAppRepository
 import com.app.sampleandroidcompose.testutil.MainDispatcherRule
 import org.junit.Assert.assertEquals
