@@ -32,11 +32,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: remove unused code, optimize, and obfuscate
+            isMinifyEnabled = true
+            // Remove resources that no remaining code references (requires minify)
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Signed with the debug key so the release build can be installed for local testing.
+            // A real release would use an upload key kept outside the repo (Play rejects debug-signed apps)
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
