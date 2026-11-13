@@ -11,6 +11,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+/*
+ * A Material 3 color scheme maps roles (primary, surface, onSurface, error…) to actual colors.
+ * Components use roles, not specific colors: a Button uses `primary`, text on it uses `onPrimary`.
+ * Swapping the scheme (light/dark/dynamic) recolors the whole app consistently.
+ * Roles not set here keep Material's default colors.
+ */
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
@@ -33,10 +39,19 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/*
+ * The app's theme. Wrapping content in it (see MainActivity and the previews) makes the colors and
+ * typography available to every composable inside, through MaterialTheme.colorScheme and
+ * MaterialTheme.typography.
+ *
+ * That works through CompositionLocals: values provided by a parent composable that any
+ * descendant can read without passing them down as parameters. LocalContext below is another one.
+ */
 @Composable
 fun SampleAndroidComposeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
+    // Dynamic color is available on Android 12+: the scheme is generated from the user's wallpaper
+    // ("Material You"), so the app matches their device. Older versions use the fixed schemes above
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {

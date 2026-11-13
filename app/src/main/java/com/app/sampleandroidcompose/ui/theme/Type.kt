@@ -6,7 +6,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+// Set of Material typography styles to start with.
+// Material defines named text roles (headlineMedium, titleMedium, bodyLarge, labelLarge…); screens
+// pick a role via MaterialTheme.typography.<role> instead of hard-coding sizes. Only bodyLarge is
+// customized here; the rest use Material's defaults.
+// sp (scale-independent pixels) are like dp but also scale with the user's font-size setting
 val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,

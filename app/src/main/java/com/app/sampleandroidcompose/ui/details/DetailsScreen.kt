@@ -44,7 +44,13 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
-
+/*
+ * Same stateful/stateless split as MainScreen (see the comments there): DetailsScreen connects
+ * the ViewModel, DetailsScreenContent only draws a DetailsUiState.
+ *
+ * onBack is passed in instead of calling the NavController here: the screen doesn't know about
+ * navigation, so AppNavHost decides what "back" means and tests can pass a simple lambda.
+ */
 @Composable
 fun DetailsScreen(
     onBack: () -> Unit,
@@ -91,7 +97,10 @@ fun DetailsScreenContent(
         }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+            // Copied into a local val so Kotlin can smart-cast it to non-null in the branch below
+            // (it can't smart-cast uiState.details, a property of another class)
             val details = uiState.details
+            // Order matters: cached details win over an error, so a failed refresh still shows them
             when {
                 details != null -> CharacterDetailsBody(details)
 
@@ -115,10 +124,13 @@ fun DetailsScreenContent(
     }
 }
 
+// FlowRow (below) is still experimental, hence the opt-in
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CharacterDetailsBody(details: CharacterDetails) {
     Column(
+        // Modifiers apply in order: fill the screen, make it scrollable, then pad the scrolled content.
+        // rememberScrollState() keeps the scroll position across recompositions
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -145,10 +157,13 @@ private fun CharacterDetailsBody(details: CharacterDetails) {
                 style = MaterialTheme.typography.headlineMedium
             )
 
+            // ?.takeIf { … }?.let { … }: only show the row when the value is non-null AND not blank.
+            // takeIf returns null when the condition fails, so let doesn't run
             details.realName?.takeIf { it.isNotBlank() }?.let {
                 DetailRow(label = stringResource(R.string.details_real_name), value = it)
             }
             details.issueAppearances?.let {
+                // "%,d" formats with thousands separators (1,234), using the device's locale
                 DetailRow(label = stringResource(R.string.details_issue_appearances), value = "%,d".format(it))
             }
 
@@ -162,6 +177,7 @@ private fun CharacterDetailsBody(details: CharacterDetails) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
+                // FlowRow places items left to right and wraps to a new line when the row is full
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

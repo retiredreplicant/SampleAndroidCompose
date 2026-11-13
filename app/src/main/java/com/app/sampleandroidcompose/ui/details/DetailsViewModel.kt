@@ -26,6 +26,13 @@ data class DetailsUiState(
     val error: DataError? = null
 )
 
+/*
+ * See MainScreenViewModel for what a ViewModel and @HiltViewModel are.
+ *
+ * SavedStateHandle is a key-value map Hilt provides automatically (it isn't bound in any module).
+ * It survives process death: if Android kills the app in the background, the restored screen
+ * still knows which character it was showing.
+ */
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,

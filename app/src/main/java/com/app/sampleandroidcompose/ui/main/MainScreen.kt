@@ -38,22 +38,39 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
-
+/*
+ * The screen is split in two ("state hoisting"):
+ * - MainScreen (stateful): gets the ViewModel, collects its state and passes it down
+ * - MainScreenContent (stateless): only draws what it's given and reports clicks through lambdas
+ * The stateless part can be previewed and tested with any state, without a ViewModel or Hilt.
+ *
+ * By convention, a composable takes a `modifier: Modifier = Modifier` parameter and applies it
+ * to its outermost element, so the caller can control size, padding and so on.
+ */
 @Composable
 fun MainScreen(
     onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    // hiltViewModel() returns the ViewModel scoped to this navigation destination: the same
+    // instance survives rotation and returning from the details screen, and it's cleared when
+    // the destination leaves the back stack. Hilt supplies its constructor parameters.
+    // A default parameter value lets tests pass their own ViewModel instead
     viewModel: MainScreenViewModel = hiltViewModel()
     ){
+    // Collects the StateFlow only while the screen is at least STARTED (visible), and turns it
+    // into Compose State: when a new value arrives, the composables that read it recompose.
+    // `by` (a property delegate) unwraps State<MainUiState> so uiState can be used directly
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     MainScreenContent(
         uiState = uiState,
+        // A function reference: passes the ViewModel's refresh function itself as the () -> Unit lambda
         onRetry = viewModel::refresh,
         onCharacterClick = onCharacterClick,
         modifier = modifier
     )
 }
 
+// TopAppBar is still marked experimental in Material 3; @OptIn acknowledges its API may change
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreenContent(
@@ -62,13 +79,19 @@ fun MainScreenContent(
     onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Scaffold provides the standard Material screen layout (top bar, content, …). innerPadding is
+    // the space taken by the top bar and system bars; the content must apply it or it's drawn
+    // underneath them (the app is edge-to-edge, see MainActivity)
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.characters_title)) }) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
 
+            // weight(1f): take all the height left over after the attribution text below
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // The spinner and the error only replace the list when there's nothing cached.
+                // With cached items, the list stays visible while a refresh runs or after it fails
                 when {
                     uiState.isLoading && uiState.items.isEmpty() ->
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -87,6 +110,8 @@ fun MainScreenContent(
                             Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
                         }
 
+                    // LazyColumn only composes the items currently on screen (like RecyclerView),
+                    // so long lists stay fast
                     else ->
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
@@ -94,6 +119,9 @@ fun MainScreenContent(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
 
+                            // key gives each item a stable identity. When the list changes,
+                            // Compose can tell items apart (keeping scroll position and item
+                            // state) instead of matching them by position
                             items(uiState.items, key = { it.id }) { item ->
                                 ListItem(item, onClick = { onCharacterClick(item.id) })
                             }
@@ -127,6 +155,8 @@ fun ListItem(item: CharacterSummary, onClick: () -> Unit = {}){
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val placeholder = painterResource(R.drawable.placeholder_image)
+            // Coil downloads (and caches) the image in the background and shows it when ready.
+            // placeholder = while loading, error = if loading fails, fallback = if the URL is null
             AsyncImage(
                 model = item.imageUrl,
                 contentDescription = stringResource(R.string.character_image_description),
@@ -168,6 +198,8 @@ private val previewItems = listOf(
     )
 )
 
+// @Preview renders a composable in Android Studio's design panel without running the app.
+// Because MainScreenContent is stateless, each preview just passes a different state
 @Preview(showBackground = true, name = "Loaded")
 @Composable
 private fun MainScreenLoadedPreview() {
