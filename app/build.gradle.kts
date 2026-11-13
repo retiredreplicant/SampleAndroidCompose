@@ -89,6 +89,9 @@ androidComponents {
 
 dependencies {
 
+    // The domain layer: models, AppRepository and use cases. :app provides the implementations (data layer)
+    implementation(project(":domain"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

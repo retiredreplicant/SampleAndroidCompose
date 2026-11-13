@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "SampleAndroidCompose"
 include(":app")
+// Pure Kotlin module: models, repository interfaces and use cases (no Android dependencies)
+include(":domain")
