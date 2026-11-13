@@ -2,7 +2,7 @@ package com.app.sampleandroidcompose.di
 
 import android.util.Log
 import com.app.sampleandroidcompose.BuildConfig
-import com.app.sampleandroidcompose.data.services.AppService
+import com.app.sampleandroidcompose.data.remote.AppService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

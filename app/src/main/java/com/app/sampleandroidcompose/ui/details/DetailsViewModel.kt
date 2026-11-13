@@ -27,7 +27,7 @@ data class DetailsUiState(
 )
 
 /**
- * See MainScreenViewModel for what a ViewModel and @HiltViewModel are.
+ * See MainViewModel for what a ViewModel and @HiltViewModel are.
  *
  * SavedStateHandle is a key-value map Hilt provides automatically (it isn't bound in any module).
  * It survives process death: if Android kills the app in the background, the restored screen
@@ -49,7 +49,7 @@ class DetailsViewModel @Inject constructor(
 
     /**
      * Derived from the cached details (null until downloaded once) and the last refresh error,
-     * like MainScreenViewModel. When cached details exist, a failed refresh still shows them,
+     * like MainViewModel. When cached details exist, a failed refresh still shows them,
      * because the screen checks details first.
      */
     val uiState: StateFlow<DetailsUiState> =

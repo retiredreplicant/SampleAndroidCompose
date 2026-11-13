@@ -8,12 +8,12 @@ import com.app.sampleandroidcompose.data.local.CharacterEntity
 import com.app.sampleandroidcompose.data.local.toDomain
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.CharacterSummary
-import com.app.sampleandroidcompose.data.model.ComicVineCharacter
-import com.app.sampleandroidcompose.data.model.ComicVineImage
-import com.app.sampleandroidcompose.data.model.ComicVineResponse
+import com.app.sampleandroidcompose.data.remote.ComicVineCharacter
+import com.app.sampleandroidcompose.data.remote.ComicVineImage
+import com.app.sampleandroidcompose.data.remote.ComicVineResponse
 import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.domain.model.NetworkOperation
-import com.app.sampleandroidcompose.data.services.AppService
+import com.app.sampleandroidcompose.data.remote.AppService
 import com.app.sampleandroidcompose.domain.repository.AppRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -33,6 +33,16 @@ private const val TAG = "AppRepository"
 /**
  * Offline-first implementation: the UI reads from Room, and the network only refreshes Room.
  * Model conversions: ComicVineCharacter (network DTO) → entity (saved) → domain model (read).
+ *
+ * `@Inject constructor(…)` tells Hilt how to create this class. Writing the keyword
+ * `constructor` explicitly is required here, because an annotation on the primary constructor
+ * has to go in front of that keyword. When something needs an AppRepository, Hilt calls this
+ * constructor and supplies each parameter from its dependency graph: AppService from
+ * NetworkModule and CharacterDao from DatabaseModule. Nobody in the app writes
+ * `AppRepositoryImpl(…)` themselves; tests do, passing fakes instead.
+ *
+ * `private val` in the parameter list declares a property and assigns it in one step, so the
+ * constructor arguments are stored as fields the functions below can use.
  */
 class AppRepositoryImpl @Inject constructor(
     private val appService: AppService,

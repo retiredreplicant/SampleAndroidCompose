@@ -1,8 +1,8 @@
 package com.app.sampleandroidcompose.testutil
 
-import com.app.sampleandroidcompose.data.model.ComicVineCharacter
-import com.app.sampleandroidcompose.data.model.ComicVineResponse
-import com.app.sampleandroidcompose.data.services.AppService
+import com.app.sampleandroidcompose.data.remote.ComicVineCharacter
+import com.app.sampleandroidcompose.data.remote.ComicVineResponse
+import com.app.sampleandroidcompose.data.remote.AppService
 import retrofit2.Response
 
 /**

@@ -55,7 +55,7 @@ fun MainScreen(
     // instance survives rotation and returning from the details screen, and it's cleared when
     // the destination leaves the back stack. Hilt supplies its constructor parameters.
     // A default parameter value lets tests pass their own ViewModel instead
-    viewModel: MainScreenViewModel = hiltViewModel()
+    viewModel: MainViewModel = hiltViewModel()
     ){
     // Collects the StateFlow only while the screen is at least STARTED (visible), and turns it
     // into Compose State: when a new value arrives, the composables that read it recompose.

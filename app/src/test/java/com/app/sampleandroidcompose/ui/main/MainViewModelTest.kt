@@ -24,7 +24,7 @@ import org.junit.Test
  * Note: creating the ViewModel IS the action in most tests, because init { refresh() }
  * starts loading as soon as it's created.
  */
-class MainScreenViewModelTest {
+class MainViewModelTest {
 
     // Replaces Dispatchers.Main (which doesn't exist in plain JVM tests) for viewModelScope
     @get:Rule
@@ -33,7 +33,7 @@ class MainScreenViewModelTest {
     private val repository = FakeAppRepository()
     private val items = listOf(CharacterSummary(id = 1, name = "Batman"))
 
-    private fun createViewModel() = MainScreenViewModel(
+    private fun createViewModel() = MainViewModel(
         ObserveCharactersUseCase(repository),
         RefreshCharactersUseCase(repository)
     )
@@ -46,7 +46,7 @@ class MainScreenViewModelTest {
      *   waiting in the queue, so uiState.value is up to date on the next line
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun TestScope.collectUiState(viewModel: MainScreenViewModel) {
+    private fun TestScope.collectUiState(viewModel: MainViewModel) {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
     }
 

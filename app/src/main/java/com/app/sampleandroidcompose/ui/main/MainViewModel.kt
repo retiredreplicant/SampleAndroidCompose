@@ -43,7 +43,7 @@ private data class RefreshState(
  * The screen gets it through hiltViewModel() and never calls the constructor itself.
  */
 @HiltViewModel
-class MainScreenViewModel @Inject constructor(
+class MainViewModel @Inject constructor(
     observeCharacters: ObserveCharactersUseCase,
     private val refreshCharacters: RefreshCharactersUseCase
 ) : ViewModel() {

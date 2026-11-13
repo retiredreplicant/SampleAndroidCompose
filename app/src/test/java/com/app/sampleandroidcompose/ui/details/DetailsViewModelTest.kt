@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Same pattern as MainScreenViewModelTest: the fake's `details` map is the "cache", and
+ * Same pattern as MainViewModelTest: the fake's `details` map is the "cache", and
  * `refreshDetailsResult` is what the next refresh returns. Creating the ViewModel is the
  * action, because init { refresh() } loads right away.
  */
@@ -42,7 +42,7 @@ class DetailsViewModelTest {
         RefreshCharacterDetailsUseCase(repository)
     )
 
-    /** Collects uiState for the rest of the test; see MainScreenViewModelTest for why. */
+    /** Collects uiState for the rest of the test; see MainViewModelTest for why. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun TestScope.collectUiState(viewModel: DetailsViewModel) {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }

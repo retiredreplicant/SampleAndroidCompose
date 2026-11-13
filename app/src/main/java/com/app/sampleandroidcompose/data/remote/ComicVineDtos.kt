@@ -1,4 +1,4 @@
-package com.app.sampleandroidcompose.data.model
+package com.app.sampleandroidcompose.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

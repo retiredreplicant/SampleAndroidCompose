@@ -1,10 +1,10 @@
 package com.app.sampleandroidcompose.data.repository
 
 import com.app.sampleandroidcompose.data.local.AppDatabase
-import com.app.sampleandroidcompose.data.model.ComicVineCharacter
-import com.app.sampleandroidcompose.data.model.ComicVineImage
-import com.app.sampleandroidcompose.data.model.ComicVinePower
-import com.app.sampleandroidcompose.data.model.ComicVineResponse
+import com.app.sampleandroidcompose.data.remote.ComicVineCharacter
+import com.app.sampleandroidcompose.data.remote.ComicVineImage
+import com.app.sampleandroidcompose.data.remote.ComicVinePower
+import com.app.sampleandroidcompose.data.remote.ComicVineResponse
 import com.app.sampleandroidcompose.domain.model.CharacterDetails
 import com.app.sampleandroidcompose.domain.model.CharacterSummary
 import com.app.sampleandroidcompose.domain.model.DataError

@@ -21,7 +21,7 @@ import javax.inject.Singleton
  */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class BindModule {
+abstract class RepositoryModule {
 
     /**
      * `@Binds` vs `@Provides`:

@@ -1,7 +1,5 @@
-package com.app.sampleandroidcompose.data.services
+package com.app.sampleandroidcompose.data.remote
 
-import com.app.sampleandroidcompose.data.model.ComicVineCharacter
-import com.app.sampleandroidcompose.data.model.ComicVineResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
