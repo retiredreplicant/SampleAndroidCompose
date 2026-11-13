@@ -12,7 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/*
+/**
  * Hilt module that creates the Room database and makes its DAO injectable.
  * Like NetworkModule, it's installed in SingletonComponent, so it lives as long as the app.
  */
@@ -21,11 +21,11 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     /**
-     * @Singleton: Hilt creates the database once and gives every class the same instance.
+     * `@Singleton`: Hilt creates the database once and gives every class the same instance.
      * Opening a database is expensive, and multiple instances of the same database file
      * could get out of sync.
      *
-     * @ApplicationContext: Room needs a Context to find the app's database folder. It must be
+     * `@ApplicationContext`: Room needs a Context to find the app's database folder. It must be
      * the application context; holding an Activity context in a singleton would leak the Activity.
      */
     @Provides

@@ -168,7 +168,8 @@ class AppRepositoryImplTest {
         // Arrange: HTTP 401, what Comic Vine returns for an invalid API key
         service.charactersResponse = { Response.error(401, "".toResponseBody(null)) }
 
-        // Act + Assert: its own error type, so the UI can say "check the API key" instead of "server error"
+        // Act + Assert: its own error type (not Server(401)), so the cause stays identifiable for
+        // logging and the UI can choose a suitable message
         assertEquals(NetworkOperation.Failure<Unit>(DataError.Unauthorized), repository.refreshCharacters())
     }
 

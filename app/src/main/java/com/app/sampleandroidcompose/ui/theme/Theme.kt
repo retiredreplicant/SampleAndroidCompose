@@ -39,7 +39,7 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
-/*
+/**
  * The app's theme. Wrapping content in it (see MainActivity and the previews) makes the colors and
  * typography available to every composable inside, through MaterialTheme.colorScheme and
  * MaterialTheme.typography.

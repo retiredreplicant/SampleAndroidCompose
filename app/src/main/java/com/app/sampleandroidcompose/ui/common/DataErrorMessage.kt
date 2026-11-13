@@ -11,7 +11,7 @@ import com.app.sampleandroidcompose.domain.model.DataError
  * An extension function: it adds `.message()` to DataError without changing DataError itself.
  * That keeps Android resources (R.string) out of the domain module, which can't see them.
  *
- * @Composable because stringResource reads the current Context/configuration from the
+ * `@Composable` because stringResource reads the current Context/configuration from the
  * composition, so it can only be called from composable code. That's also why the text
  * follows a language change automatically.
  *
@@ -24,6 +24,7 @@ fun DataError.message(): String = when (this) {
     DataError.Unauthorized -> stringResource(R.string.error_unauthorized)
     is DataError.Server -> stringResource(R.string.error_server, code)
     DataError.NotFound -> stringResource(R.string.error_not_found)
-    is DataError.Api -> stringResource(R.string.error_api, message ?: statusCode.toString())
+    // Comic Vine's own error text is for developers, so it isn't shown; it stays in DataError.Api
+    is DataError.Api -> stringResource(R.string.error_api)
     DataError.InvalidResponse -> stringResource(R.string.error_invalid_response)
 }

@@ -1,6 +1,6 @@
 package com.app.sampleandroidcompose.domain.model
 
-/*
+/**
  * The result of a network request: either Success with the data, or Failure with the reason.
  * Returning this instead of throwing makes failure part of the function's type, so callers
  * can't forget to handle it.

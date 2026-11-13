@@ -1,5 +1,7 @@
 package com.app.sampleandroidcompose.data.repository
 
+import android.util.Log
+import com.app.sampleandroidcompose.BuildConfig
 import com.app.sampleandroidcompose.data.local.CharacterDao
 import com.app.sampleandroidcompose.data.local.CharacterDetailsEntity
 import com.app.sampleandroidcompose.data.local.CharacterEntity
@@ -25,6 +27,8 @@ import javax.inject.Inject
 // Comic Vine status_code values (https://comicvine.gamespot.com/api/documentation)
 private const val STATUS_OK = 1
 private const val STATUS_NOT_FOUND = 101
+
+private const val TAG = "AppRepository"
 
 /**
  * Offline-first implementation: the UI reads from Room, and the network only refreshes Room.
@@ -92,13 +96,24 @@ class AppRepositoryImpl @Inject constructor(
                 NetworkOperation.Failure(DataError.InvalidResponse)
             else ->
                 NetworkOperation.Success(data = transform(results))
-        }
-    } catch (_: IOException) {
+        }.also { if (it is NetworkOperation.Failure) logFailure(it.error) }
+    } catch (e: IOException) {
+        logFailure(DataError.Network, e)
         NetworkOperation.Failure(DataError.Network)
-    } catch (_: SerializationException) {
+    } catch (e: SerializationException) {
         // The body didn't match our models. Comic Vine reports some errors with "results": []
         // where an object is expected, so decoding fails before status_code can be checked
+        logFailure(DataError.InvalidResponse, e)
         NetworkOperation.Failure(DataError.InvalidResponse)
+    }
+
+    /**
+     * Logs why a request failed, with the exception when there is one, so developers can see the
+     * details the user-facing messages leave out. Debug builds only: release logs can be read by
+     * anyone with adb access. A production app would send these to crash reporting instead.
+     */
+    private fun logFailure(error: DataError, cause: Throwable? = null) {
+        if (BuildConfig.DEBUG) Log.w(TAG, "Request failed: $error", cause)
     }
 
     // Network DTO → database entity

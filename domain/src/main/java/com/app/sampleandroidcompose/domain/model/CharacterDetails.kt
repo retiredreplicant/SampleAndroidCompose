@@ -1,6 +1,6 @@
 package com.app.sampleandroidcompose.domain.model
 
-/*
+/**
  * Domain model for the details screen (see CharacterSummary for the list screen's model).
  *
  * `data class`: Kotlin generates equals/hashCode (compare by values, not identity), toString and

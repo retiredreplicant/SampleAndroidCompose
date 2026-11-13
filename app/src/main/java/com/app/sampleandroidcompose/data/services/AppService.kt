@@ -7,7 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/*
+/**
  * The Comic Vine HTTP API, described as a Kotlin interface. There is no implementation in the
  * project: Retrofit generates one at runtime (retrofit.create in NetworkModule) by reading the
  * annotations:

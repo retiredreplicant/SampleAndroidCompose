@@ -44,7 +44,7 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
-/*
+/**
  * Same stateful/stateless split as MainScreen (see the comments there): DetailsScreen connects
  * the ViewModel, DetailsScreenContent only draws a DetailsUiState.
  *

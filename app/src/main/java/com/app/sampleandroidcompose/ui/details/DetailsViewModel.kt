@@ -26,7 +26,7 @@ data class DetailsUiState(
     val error: DataError? = null
 )
 
-/*
+/**
  * See MainScreenViewModel for what a ViewModel and @HiltViewModel are.
  *
  * SavedStateHandle is a key-value map Hilt provides automatically (it isn't bound in any module).
@@ -47,7 +47,7 @@ class DetailsViewModel @Inject constructor(
     /** Why the last refresh failed, or null if it didn't (or hasn't finished). */
     private val refreshError = MutableStateFlow<DataError?>(null)
 
-    /*
+    /**
      * Derived from the cached details (null until downloaded once) and the last refresh error,
      * like MainScreenViewModel. When cached details exist, a failed refresh still shows them,
      * because the screen checks details first.

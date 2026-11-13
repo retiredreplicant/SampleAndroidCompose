@@ -17,7 +17,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
-/*
+/**
  * Builds the networking stack with @Provides functions: objects that need a builder or setup
  * code, so Hilt can't create them from an @Inject constructor.
  *
@@ -47,7 +47,7 @@ object NetworkModule {
     private val API_KEY_REGEX = Regex("api_key=[^&\\s]+")
 
 
-    /*
+    /**
      * An interceptor sits between the app and the network and can inspect or change every request
      * and response. This one logs them to logcat. BASIC = the request line (method + full URL) and
      * the response status; debug builds only, since logs on a user's device are readable by anyone

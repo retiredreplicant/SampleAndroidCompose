@@ -38,7 +38,7 @@ import com.app.sampleandroidcompose.domain.model.DataError
 import com.app.sampleandroidcompose.ui.common.message
 import com.app.sampleandroidcompose.ui.theme.SampleAndroidComposeTheme
 
-/*
+/**
  * The screen is split in two ("state hoisting"):
  * - MainScreen (stateful): gets the ViewModel, collects its state and passes it down
  * - MainScreenContent (stateless): only draws what it's given and reports clicks through lambdas

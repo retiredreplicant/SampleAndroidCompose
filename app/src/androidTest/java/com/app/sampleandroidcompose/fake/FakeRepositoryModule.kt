@@ -10,7 +10,7 @@ import dagger.hilt.testing.TestInstallIn
 /**
  * Replaces the production [BindModule] in every instrumented test.
  *
- * @TestInstallIn works like @InstallIn, but only in test builds, and `replaces` removes the named
+ * `@TestInstallIn` works like `@InstallIn`, but only in test builds, and `replaces` removes the named
  * production module from the dependency graph. Every class that asks for AppRepository (the
  * use cases, and through them the ViewModels) now gets FakeAppRepository, with no change to app
  * code. NetworkModule and DatabaseModule stay installed but go unused, since only the real

@@ -6,7 +6,7 @@ import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/*
+/**
  * DAO (Data Access Object): the interface for reading and writing the character tables.
  * We only declare the functions and their SQL. At build time, KSP generates
  * CharacterDao_Impl, which actually runs the queries, and checks the SQL against
@@ -29,7 +29,7 @@ interface CharacterDao {
     /**
      * Replaces the cached list with a freshly downloaded one.
      *
-     * @Transaction runs both steps as one unit: either both happen or neither does, and
+     * `@Transaction` runs both steps as one unit: either both happen or neither does, and
      * observers only see the end result (never an empty list between the two steps).
      * Deleting first means characters that disappeared from the API also leave the cache.
      */

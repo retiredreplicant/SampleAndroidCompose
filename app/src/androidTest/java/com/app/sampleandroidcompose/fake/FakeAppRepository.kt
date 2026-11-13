@@ -21,8 +21,8 @@ import javax.inject.Singleton
  * A fake (a simple working implementation) rather than a mock: the app runs against it exactly
  * as it would against the real repository, with no network and predictable data.
  *
- * @Inject constructor: Hilt can create it, so FakeRepositoryModule can bind it to AppRepository.
- * @Singleton: the app and the test class get the SAME instance, so the test can inspect the
+ * `@Inject constructor`: Hilt can create it, so FakeRepositoryModule can bind it to AppRepository.
+ * `@Singleton`: the app and the test class get the SAME instance, so the test can inspect the
  * counters below after the app has used it.
  */
 @Singleton

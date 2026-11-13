@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/*
+/**
  * Everything the screen needs to draw itself, in one immutable object. The UI never changes it;
  * the ViewModel publishes a new copy instead. One state object (rather than several separate
  * flows) means the screen can never show a mix of old and new values.
@@ -34,12 +34,12 @@ private data class RefreshState(
     val error: DataError? = null
 )
 
-/*
+/**
  * A ViewModel holds screen state and logic, and survives configuration changes like rotation
  * (the Activity is recreated, the ViewModel isn't). It's cleared when its screen is removed
  * from the back stack.
  *
- * @HiltViewModel + @Inject constructor: Hilt creates it with its dependencies (the use cases).
+ * `@HiltViewModel` + `@Inject constructor`: Hilt creates it with its dependencies (the use cases).
  * The screen gets it through hiltViewModel() and never calls the constructor itself.
  */
 @HiltViewModel
@@ -50,7 +50,7 @@ class MainScreenViewModel @Inject constructor(
 
     private val refreshState = MutableStateFlow(RefreshState())
 
-    /*
+    /**
      * The UI state is DERIVED from two sources instead of being updated by hand:
      * - the cached characters (a Flow from Room that emits whenever the cache changes)
      * - the refresh state (changed by refresh() below)

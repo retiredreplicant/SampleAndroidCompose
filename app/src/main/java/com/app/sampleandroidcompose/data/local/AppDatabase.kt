@@ -4,7 +4,7 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
-/*
+/**
  * The Room database: the entry point that ties the tables (entities) and DAOs together.
  * KSP generates AppDatabase_Impl, which creates the tables and implements characterDao().
  *

@@ -16,7 +16,7 @@ object MainRoute
 @Serializable
 data class DetailsRoute(val characterId: Int)
 
-/*
+/**
  * The app's navigation graph. NavHost shows the composable for the destination on top of the
  * back stack, a list of routes like [MainRoute, DetailsRoute(1)]:
  * - navigate(route) pushes a destination

@@ -18,15 +18,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import javax.inject.Inject
 
-/*
+/**
  * Instrumented (androidTest) UI test: runs on a device or emulator, launches the real MainActivity
  * and drives it like a user would. Unlike the unit tests under src/test (JVM + Robolectric), this
  * exercises the whole app together: Hilt, navigation, ViewModels and screens. The only fake is
  * the repository (see FakeRepositoryModule), so results don't depend on the network.
  *
- * @HiltAndroidTest: Hilt builds a fresh dependency graph for each test, so every test starts with
+ * `@HiltAndroidTest`: Hilt builds a fresh dependency graph for each test, so every test starts with
  * a new FakeAppRepository (empty cache, counters at zero).
- * @RunWith(AndroidJUnit4::class): runs the class with AndroidX Test's JUnit runner.
+ * `@RunWith(AndroidJUnit4::class)`: runs the class with AndroidX Test's JUnit runner.
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
