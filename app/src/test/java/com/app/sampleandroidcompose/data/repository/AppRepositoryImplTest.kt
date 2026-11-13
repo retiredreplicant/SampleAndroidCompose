@@ -96,7 +96,7 @@ class AppRepositoryImplTest {
         repository.refreshCharacters()
 
         // Assert: the mapper used the medium image instead of leaving the image empty
-        assertEquals("medium", repository.observeCharacters().first().single().imageurl)
+        assertEquals("medium", repository.observeCharacters().first().single().imageUrl)
     }
 
     @Test

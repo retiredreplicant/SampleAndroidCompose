@@ -128,7 +128,7 @@ fun ListItem(item: CharacterSummary, onClick: () -> Unit = {}){
         ) {
             val placeholder = painterResource(R.drawable.placeholder_image)
             AsyncImage(
-                model = item.imageurl,
+                model = item.imageUrl,
                 contentDescription = stringResource(R.string.character_image_description),
                 placeholder = placeholder,
                 error = placeholder,
@@ -158,13 +158,13 @@ private val previewItems = listOf(
         id = 1,
         name = "Spider-Man",
         bio = "Bitten by a radioactive spider, Peter Parker gained amazing powers.",
-        imageurl = null
+        imageUrl = null
     ),
     CharacterSummary(
         id = 2,
         name = "Batman",
         bio = "Billionaire Bruce Wayne fights crime in Gotham City.",
-        imageurl = null
+        imageUrl = null
     )
 )
 

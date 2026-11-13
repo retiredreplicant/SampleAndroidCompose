@@ -55,7 +55,7 @@ fun CharacterEntity.toDomain() = CharacterSummary(
     id = id,
     name = name,
     bio = bio,
-    imageurl = imageUrl
+    imageUrl = imageUrl
 )
 
 fun CharacterDetailsEntity.toDomain() = CharacterDetails(
