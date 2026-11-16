@@ -29,8 +29,10 @@ import javax.inject.Singleton
 class FakeAppRepository @Inject constructor() : AppRepository {
 
     private val characters = listOf(
-        CharacterSummary(id = 1, name = "Batman", bio = "Dark Knight"),
-        CharacterSummary(id = 2, name = "Robin", bio = "Boy Wonder")
+        // imageUrl is required: ObserveCharactersUseCase hides characters without one.
+        // The URLs never load in tests; Coil shows the placeholder drawable on error
+        CharacterSummary(id = 1, name = "Batman", bio = "Dark Knight", imageUrl = "https://example.com/batman.jpg"),
+        CharacterSummary(id = 2, name = "Robin", bio = "Boy Wonder", imageUrl = "https://example.com/robin.jpg")
     )
     private val details = mapOf(
         1 to CharacterDetails(id = 1, name = "Batman", realName = "Bruce Wayne"),

@@ -56,7 +56,10 @@ class FakeAppRepository : AppRepository {
 
     private inline fun <T> NetworkOperation<T>.saveOnSuccess(save: (T) -> Unit): NetworkOperation<Unit> =
         when (this) {
-            is NetworkOperation.Success -> { save(data); NetworkOperation.Success(Unit) }
+            is NetworkOperation.Success -> {
+                save(data)
+                NetworkOperation.Success(Unit)
+            }
             is NetworkOperation.Failure -> NetworkOperation.Failure(error)
         }
 }

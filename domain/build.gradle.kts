@@ -28,4 +28,11 @@ dependencies {
     // Only the @Inject annotation. Hilt itself runs in :app, which generates the factories
     // that create the use cases
     implementation(libs.javax.inject)
+
+    // Test-only dependencies, used by domain/src/test. These are plain JVM tests: no Android
+    // SDK, Robolectric or emulator, because nothing in :domain uses Android.
+    // JUnit 4 matches :app's tests. coroutines-test provides runTest, for calling suspend
+    // functions and collecting Flows inside a test
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

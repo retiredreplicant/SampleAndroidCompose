@@ -31,7 +31,8 @@ class MainViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeAppRepository()
-    private val items = listOf(CharacterSummary(id = 1, name = "Batman"))
+    // Needs an imageUrl: ObserveCharactersUseCase hides characters without one
+    private val items = listOf(CharacterSummary(id = 1, name = "Batman", imageUrl = "https://example.com/batman.jpg"))
 
     private fun createViewModel() = MainViewModel(
         ObserveCharactersUseCase(repository),

@@ -17,6 +17,7 @@ import kotlinx.serialization.SerializationException
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,6 +98,22 @@ class AppRepositoryImplTest {
 
         // Assert: the mapper used the medium image instead of leaving the image empty
         assertEquals("medium", repository.observeCharacters().first().single().imageUrl)
+    }
+
+    @Test
+    fun `refreshCharacters treats Comic Vine's blank placeholder image as no image`() = runTest {
+        // Arrange: Comic Vine sends its stock "blank" picture for characters without art
+        val blank = "https://comicvine.gamespot.com/a/uploads/screen_medium/11122/111222211/6373148-blank.png"
+        service.charactersResponse = {
+            charactersResponse(ComicVineCharacter(id = 1, image = ComicVineImage(screenUrl = blank)))
+        }
+
+        // Act
+        repository.refreshCharacters()
+
+        // Assert: the mapper stored null, so the domain sees "no image" rather than the placeholder.
+        // The repository is read directly here; hiding the row is the use case's job, tested in :domain
+        assertNull(repository.observeCharacters().first().single().imageUrl)
     }
 
     @Test

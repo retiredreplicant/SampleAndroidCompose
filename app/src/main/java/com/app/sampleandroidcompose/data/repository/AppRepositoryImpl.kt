@@ -28,6 +28,10 @@ import javax.inject.Inject
 private const val STATUS_OK = 1
 private const val STATUS_NOT_FOUND = 101
 
+// File name of Comic Vine's stock "no image" picture, e.g.
+// .../uploads/square_avatar/11122/111222211/6373148-blank.png
+private const val COMIC_VINE_BLANK_IMAGE = "6373148-blank"
+
 private const val TAG = "AppRepository"
 
 /**
@@ -147,6 +151,11 @@ class AppRepositoryImpl @Inject constructor(
         powers = powers.orEmpty().mapNotNull { it.name }
     )
 
-    private fun ComicVineImage?.bestUrl() = this?.screenUrl ?: this?.superUrl ?: this?.mediumUrl
+    // Picks the largest useful size. Comic Vine never sends a null image: when a character has
+    // no art it sends a stock "blank" picture instead. We turn that into null here, at the API
+    // boundary, so the rest of the app sees "no image" and ObserveCharactersUseCase hides the row
+    private fun ComicVineImage?.bestUrl() =
+        (this?.screenUrl ?: this?.superUrl ?: this?.mediumUrl)
+            ?.takeUnless { it.contains(COMIC_VINE_BLANK_IMAGE) }
 
 }
