@@ -83,7 +83,8 @@ class AppRepositoryImpl @Inject constructor(
             save(data)
             NetworkOperation.Success(Unit)
         }
-        is NetworkOperation.Failure -> NetworkOperation.Failure(error)
+        // A Failure is a NetworkOperation<Nothing>, which fits NetworkOperation<Unit> as it is
+        is NetworkOperation.Failure -> this
     }
 
     private suspend fun <T, R> safeApiCall(

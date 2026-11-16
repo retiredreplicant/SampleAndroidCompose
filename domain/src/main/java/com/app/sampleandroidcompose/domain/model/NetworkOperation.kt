@@ -12,9 +12,14 @@ package com.app.sampleandroidcompose.domain.model
  * <T> is a generic type parameter: the type of the data on success. For example,
  * NetworkOperation<Unit> means "succeeded, with nothing to return" (refresh… only reports
  * success; the data itself arrives through the observe… Flows).
+ *
+ * `out T` (covariance): NetworkOperation only ever gives a T out, never takes one in, so a
+ * NetworkOperation<Sub> can be used where a NetworkOperation<Super> is expected.
+ * Failure carries no data, so it's a NetworkOperation<Nothing>. Nothing is a subtype of every
+ * type, so together with `out`, one Failure fits any NetworkOperation<X> and never has to be
+ * rebuilt to change its type.
  */
-sealed interface NetworkOperation<T> {
+sealed interface NetworkOperation<out T> {
     data class Success<T>(val data: T): NetworkOperation<T>
-    // Failure carries no data, but keeps <T> so it can be returned wherever a NetworkOperation<T> is expected
-    data class Failure<T>(val error: DataError): NetworkOperation<T>
+    data class Failure(val error: DataError): NetworkOperation<Nothing>
 }

@@ -49,7 +49,7 @@ class FakeAppRepository : AppRepository {
                 characters.value = result.data
                 NetworkOperation.Success(Unit)
             }
-            is NetworkOperation.Failure -> NetworkOperation.Failure(result.error)
+            is NetworkOperation.Failure -> result
         }
     }
 
@@ -66,7 +66,7 @@ class FakeAppRepository : AppRepository {
                 details.update { it + (id to result.data) }
                 NetworkOperation.Success(Unit)
             }
-            is NetworkOperation.Failure -> NetworkOperation.Failure(result.error)
+            is NetworkOperation.Failure -> result
         }
     }
 }

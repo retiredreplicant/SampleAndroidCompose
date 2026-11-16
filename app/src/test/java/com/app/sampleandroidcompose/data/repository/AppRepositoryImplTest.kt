@@ -128,7 +128,7 @@ class AppRepositoryImplTest {
 
         // Assert: the failure is reported, but the cache was not wiped. This is what lets the
         // app show the old list offline (saveOnSuccess only writes on Success)
-        assertEquals(NetworkOperation.Failure<Unit>(DataError.Server(500)), result)
+        assertEquals(NetworkOperation.Failure(DataError.Server(500)), result)
         assertEquals(listOf(CharacterSummary(1, "Batman")), repository.observeCharacters().first())
     }
 
@@ -177,7 +177,7 @@ class AppRepositoryImplTest {
         service.charactersResponse = { Response.error(500, "".toResponseBody(null)) }
 
         // Act + Assert: the status code is kept so the UI can show it
-        assertEquals(NetworkOperation.Failure<Unit>(DataError.Server(500)), repository.refreshCharacters())
+        assertEquals(NetworkOperation.Failure(DataError.Server(500)), repository.refreshCharacters())
     }
 
     @Test
@@ -187,7 +187,7 @@ class AppRepositoryImplTest {
 
         // Act + Assert: its own error type (not Server(401)), so the cause stays identifiable for
         // logging and the UI can choose a suitable message
-        assertEquals(NetworkOperation.Failure<Unit>(DataError.Unauthorized), repository.refreshCharacters())
+        assertEquals(NetworkOperation.Failure(DataError.Unauthorized), repository.refreshCharacters())
     }
 
     @Test
@@ -199,7 +199,7 @@ class AppRepositoryImplTest {
 
         // Act + Assert: a 200 isn't automatically success; the body's status code is checked too
         assertEquals(
-            NetworkOperation.Failure<Unit>(DataError.Api(100, "Invalid API Key")),
+            NetworkOperation.Failure(DataError.Api(100, "Invalid API Key")),
             repository.refreshCharacters()
         )
     }
@@ -212,7 +212,7 @@ class AppRepositoryImplTest {
         }
 
         // Act + Assert: NotFound is returned, and nothing was saved for that id
-        assertEquals(NetworkOperation.Failure<Unit>(DataError.NotFound), repository.refreshCharacterDetails(42))
+        assertEquals(NetworkOperation.Failure(DataError.NotFound), repository.refreshCharacterDetails(42))
         assertEquals(null, repository.observeCharacterDetails(42).first())
     }
 
@@ -222,7 +222,7 @@ class AppRepositoryImplTest {
         service.charactersResponse = { throw IOException("timeout") }
 
         // Act + Assert: the exception is caught and becomes a value, so the app doesn't crash
-        assertEquals(NetworkOperation.Failure<Unit>(DataError.Network), repository.refreshCharacters())
+        assertEquals(NetworkOperation.Failure(DataError.Network), repository.refreshCharacters())
     }
 
     @Test
@@ -232,7 +232,7 @@ class AppRepositoryImplTest {
 
         // Act + Assert: the malformed body becomes InvalidResponse instead of an uncaught exception
         assertEquals(
-            NetworkOperation.Failure<Unit>(DataError.InvalidResponse),
+            NetworkOperation.Failure(DataError.InvalidResponse),
             repository.refreshCharacterDetails(42)
         )
     }
