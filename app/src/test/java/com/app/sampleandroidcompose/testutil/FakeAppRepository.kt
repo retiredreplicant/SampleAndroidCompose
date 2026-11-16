@@ -42,7 +42,15 @@ class FakeAppRepository : AppRepository {
     override suspend fun refreshCharacters(): NetworkOperation<Unit> {
         refreshCharactersCalls++
         val result = pendingCharacters?.await() ?: refreshCharactersResult
-        return result.saveOnSuccess { characters.value = it }
+        // Like the real repository: on success, save to the cache (observers then get the new list)
+        // and report success without the data; on failure, leave the cache alone and pass the error on
+        return when (result) {
+            is NetworkOperation.Success -> {
+                characters.value = result.data
+                NetworkOperation.Success(Unit)
+            }
+            is NetworkOperation.Failure -> NetworkOperation.Failure(result.error)
+        }
     }
 
     // map: from the whole details map, emit only this character's entry (null if not cached)
@@ -50,16 +58,15 @@ class FakeAppRepository : AppRepository {
 
     override suspend fun refreshCharacterDetails(id: Int): NetworkOperation<Unit> {
         refreshedDetailIds += id
-        // `+` on a Map returns a new map with this entry added or replaced
-        return refreshDetailsResult.saveOnSuccess { saved -> details.update { it + (id to saved) } }
-    }
-
-    private inline fun <T> NetworkOperation<T>.saveOnSuccess(save: (T) -> Unit): NetworkOperation<Unit> =
-        when (this) {
+        // Same pattern as refreshCharacters. `val result =` copies the var into a local val,
+        // which Kotlin can smart-cast (a var property could change between the check and the use)
+        return when (val result = refreshDetailsResult) {
             is NetworkOperation.Success -> {
-                save(data)
+                // `+` on a Map returns a new map with this entry added or replaced
+                details.update { it + (id to result.data) }
                 NetworkOperation.Success(Unit)
             }
-            is NetworkOperation.Failure -> NetworkOperation.Failure(error)
+            is NetworkOperation.Failure -> NetworkOperation.Failure(result.error)
         }
+    }
 }
