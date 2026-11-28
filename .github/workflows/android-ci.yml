@@ -1,0 +1,89 @@
+# GitHub Actions workflow: GitHub runs this automatically on its own servers ("runners").
+# Concepts:
+# - workflow: this file. A repo can have several, all in .github/workflows/
+# - trigger (`on:`): the events that start a run
+# - job: a set of steps that run on one fresh virtual machine
+# - step: a shell command (`run:`) or a reusable published action (`uses:`)
+# - artifact: a file a run saves so you can download it from the run's page
+name: Android CI
+
+on:
+  # Every push to main: shows whether main still builds and its tests pass
+  push:
+    branches: [ main ]
+  # Pull request validation: runs on every PR into main (and on each new push to the PR).
+  # The result shows on the PR; branch protection can block merging until it passes
+  pull_request:
+    branches: [ main ]
+  # Adds a "Run workflow" button on the Actions tab for manual runs
+  workflow_dispatch:
+
+# If you push again while a run for the same branch or PR is still going, cancel the old run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: the run's automatic GITHUB_TOKEN can read the repo but not change it
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test and lint
+    # A fresh Ubuntu VM for every run. Linux runners are the fastest and the cheapest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # Download the repo's code onto the runner
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      # AGP 9 needs JDK 17 or later. Temurin is a free OpenJDK build; 25 matches Android Studio's bundled JDK
+      # (the JDK the local builds use), so CI builds the same way as your machine
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Caches Gradle's downloads and build outputs between runs, so later runs are much faster.
+      # Also checks that gradle-wrapper.jar is the genuine one (protects against a tampered wrapper)
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # Each task gets its own step, so a failure clearly shows which stage broke.
+      # No API key is set here: local.properties isn't in git, so BuildConfig.COMIC_VINE_API_KEY
+      # is "". That's fine, because the unit tests use fakes and never call the real API
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      # JUnit tests: the app's tests (with Robolectric) and the pure-Kotlin :domain module's tests
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest :domain:test
+
+      # Android Lint: static checks for Android problems (API levels, resources, accessibility…).
+      # Lint errors fail the step; warnings are only listed in the report
+      - name: Run Android Lint
+        run: ./gradlew lintDebug
+
+      # The APK to download and install (adb install app-debug.apk). Uploaded only if every step passed
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      # The HTML reports, uploaded even when a step failed (`if: always()`), since that's when you need them
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reports
+          path: |
+            app/build/reports/tests/
+            domain/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
