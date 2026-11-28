@@ -1,0 +1,17 @@
+# Dependabot: a GitHub service that checks for newer versions of what this repo depends on and
+# opens a pull request for each update. CI (android-ci.yml) runs on those PRs like any other,
+# so you see whether an update breaks the build or tests before merging it.
+# There's nothing to install; GitHub reads this file from the default branch.
+version: 2
+updates:
+  # The actions used in .github/workflows/ (actions/checkout@v5, setup-java@v5, …).
+  # When a new major version comes out, e.g. v6, Dependabot opens a PR that updates the @v5 references
+  - package-ecosystem: github-actions
+    # "/" means the repo root; Dependabot looks in .github/workflows/ from there
+    directory: /
+    schedule:
+      interval: weekly
+    # Put all action updates in one PR instead of one PR per action, to reduce noise
+    groups:
+      github-actions:
+        patterns: [ "*" ]
