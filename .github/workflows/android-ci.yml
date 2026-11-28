@@ -67,12 +67,30 @@ jobs:
       - name: Run Android Lint
         run: ./gradlew lintDebug
 
+      # The release build runs R8 (code shrinking, optimization, obfuscation) and resource shrinking,
+      # which debug builds skip. R8 can break code that works in debug, e.g. classes reached only through
+      # reflection or serialization that it wrongly removes or renames. Building it on every PR catches
+      # missing keep rules before release time. (It's signed with the debug key, see app/build.gradle.kts)
+      - name: Build release APK (R8)
+        run: ./gradlew assembleRelease
+
       # The APK to download and install (adb install app-debug.apk). Uploaded only if every step passed
       - name: Upload debug APK
         uses: actions/upload-artifact@v5
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      # The shrunk release APK, plus R8's mapping.txt: the file that turns an obfuscated crash stack trace
+      # (a.b.c()) back into real class and method names. Every release needs its matching mapping file
+      - name: Upload release APK and R8 mapping
+        uses: actions/upload-artifact@v5
+        with:
+          name: app-release-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/mapping/release/mapping.txt
           retention-days: 14
 
       # The HTML reports, uploaded even when a step failed (`if: always()`), since that's when you need them
