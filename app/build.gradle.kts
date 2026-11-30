@@ -18,7 +18,13 @@ val comicVineApiKey: String = Properties().apply {
 
 android {
     namespace = "com.app.sampleandroidcompose"
-    compileSdk = 37
+    // Compile against Android 17's minor release 37.2: Compose UI 1.13+ uses APIs added in 37.1.
+    // This only changes which APIs the code can see; targetSdk (runtime behavior) stays 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.app.sampleandroidcompose"
