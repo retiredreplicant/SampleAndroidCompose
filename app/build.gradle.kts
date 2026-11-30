@@ -77,12 +77,6 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
-// Robolectric 4.17 reads FileDescriptor internals through jdk.internal.access,
-// which JDK 17+ doesn't export to library code by default
-tasks.withType<Test>().configureEach {
-    jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
-}
-
 androidComponents {
     onVariants { variant ->
         // String values must include their own quotes, since they're written into BuildConfig.java literally
