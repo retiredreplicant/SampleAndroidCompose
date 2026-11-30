@@ -15,3 +15,18 @@ updates:
     groups:
       github-actions:
         patterns: [ "*" ]
+
+  # Gradle dependencies and plugins. Dependabot reads gradle/libs.versions.toml (the version catalog)
+  # and the build files, and opens PRs that bump the version numbers there
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Minor and patch updates (2.11.0 → 2.11.1, 4.17 → 4.18.1) are usually safe, so they arrive
+      # together in one PR. CI still checks the whole group before you merge it
+      gradle-minor-and-patch:
+        patterns: [ "*" ]
+        update-types: [ "minor", "patch" ]
+    # Major updates (e.g. Retrofit 3 → 4) aren't in a group, so each gets its own PR and can be
+    # reviewed, and if needed reverted, separately
