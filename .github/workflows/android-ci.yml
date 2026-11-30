@@ -105,3 +105,55 @@ jobs:
             app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
           retention-days: 14
+
+  # Instrumented tests run on a real Android system (an emulator), unlike the JVM unit tests above.
+  # A second job gets its own VM and runs in parallel with `build`, so it doesn't slow that job down
+  instrumented-tests:
+    name: Instrumented tests (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # KVM is Linux's hardware virtualization. Without it the x86_64 emulator runs in slow software
+      # emulation. The runner supports KVM but only root can use it by default; this udev rule lets the user run it
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # A widely used community action: installs the system image, creates an AVD, boots it,
+      # waits until Android is ready, runs `script`, then shuts the emulator down.
+      # API 35 is a stable, well-cached image; the app's minSdk is 26, so any level from 26 up is valid.
+      # Animations are disabled so Compose tests don't wait on transitions
+      - name: Run instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew connectedDebugAndroidTest
+
+      # HTML report of the instrumented tests, uploaded even on failure
+      - name: Upload instrumented test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: instrumented-test-report
+          path: app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
+          retention-days: 14
