@@ -1,28 +1,82 @@
 # Sample Android Jetpack Compose App
 
-## Overview
+[![Android CI](https://github.com/retiredreplicant/SampleAndroidCompose/actions/workflows/android-ci.yml/badge.svg)](https://github.com/retiredreplicant/SampleAndroidCompose/actions/workflows/android-ci.yml)
 
-This is a sample Android application built with **Jetpack Compose**, utilizing **Dagger Hilt** for dependency injection, **Retrofit** for network operations, and **Coil** for image loading. The app follows the principles of **Clean Architecture** and uses **Kotlin Flows** and **UseCases** for managing business logic.
+An offline-first Android app that browses comic book characters from the
+[Comic Vine API](https://comicvine.gamespot.com/api/). It is a learning project that demonstrates
+current Android architecture, libraries, testing and CI practices.
 
-
-## Technologies Used
-
-- **Kotlin**: Programming language for Android development.
-- **Jetpack Compose**: Declarative UI framework.
-- **Dagger Hilt**: Dependency injection library.
-- **Retrofit**: HTTP client for network calls.
-- **Coil**: Image loading library.
-- **Kotlin Coroutines**: For handling asynchronous tasks.
-- **Clean Architecture**: Architectural pattern to maintain a clean and scalable codebase.
+Originally forked from [hamidovmurad/SampleAndroidCompose](https://github.com/hamidovmurad/SampleAndroidCompose)
+and since modernized.
 
 ## Screenshots
 
-<img src="images/screenshot.png" alt="Screen 1" width="200">
+<img src="images/screenshot.png" alt="Character list screen" width="200">
 
+## Features
 
-## Clone the Repository:
+- Character list and character details screens
+- Offline-first: data is cached in a local database, so previously loaded characters still show without a network connection
+- Clear loading and error states, with retry
+- Characters without artwork are hidden
+
+## Architecture
+
+- **Clean architecture** with three layers:
+  - **UI:** Jetpack Compose screens and ViewModels (MVVM, unidirectional data flow)
+  - **Domain** (`:domain` module, pure Kotlin with no Android dependencies): models, the repository interface and use cases
+  - **Data:** a repository that uses Room as the single source of truth and refreshes it from the network
+- Dependencies point inward: the UI and data layers depend on the domain layer, never the other way around
+- Typed error handling with sealed result and error types
+
+## Tech Stack
+
+- **Language:** Kotlin 2.4, Coroutines and Flow
+- **UI:** Jetpack Compose, Material 3, type-safe Navigation Compose, Coil 3 for images
+- **Dependency injection:** Hilt (with KSP)
+- **Database:** Room 3
+- **Networking:** Retrofit 3, OkHttp 5, kotlinx.serialization
+- **Build:** AGP 9, Gradle version catalog, R8 code and resource shrinking
+
+## Testing
+
+- JVM unit tests for the ViewModels, repository, use cases and Room DAO
+  (JUnit 4, kotlinx-coroutines-test, hand-written fakes)
+- Compose UI tests running on the JVM with Robolectric
+- Instrumented navigation test using Hilt test bindings
+
+```bash
+./gradlew testDebugUnitTest :domain:test   # unit and Robolectric tests
+./gradlew connectedDebugAndroidTest        # instrumented tests (needs a device or emulator)
+```
+
+## Continuous Integration
+
+A GitHub Actions workflow ([android-ci.yml](.github/workflows/android-ci.yml)) runs on every push and
+pull request to `main`. It:
+
+- builds the debug APK and the R8-shrunk release APK
+- runs the unit tests and Android Lint
+- uploads the APKs, the R8 mapping file and the test and lint reports as artifacts
+
+[Dependabot](.github/dependabot.yml) keeps the workflow's actions up to date.
+
+## Getting Started
+
+1. Clone the repository:
 
    ```bash
-   git clone https://github.com/hamidovmurad/SampleAndroidCompose.git
+   git clone https://github.com/retiredreplicant/SampleAndroidCompose.git
    ```
 
+2. Get a free API key from [Comic Vine](https://comicvine.gamespot.com/api/).
+
+3. Add it to `local.properties` in the project root. This file is not committed to git:
+
+   ```properties
+   COMIC_VINE_API_KEY=your_key_here
+   ```
+
+4. Open the project in a recent version of Android Studio and run the `app` configuration.
+
+The app requires Android 8.0 (API 26) or later.
