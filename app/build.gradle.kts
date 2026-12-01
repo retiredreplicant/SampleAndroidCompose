@@ -16,6 +16,10 @@ val comicVineApiKey: String = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }.getProperty("COMIC_VINE_API_KEY", "")
 
+// Release signing key, from environment variables. CI sets them from encrypted GitHub secrets.
+// The keystore and its passwords are never committed: whoever holds the key can publish updates as this app
+val releaseKeystorePath: String? = System.getenv("RELEASE_KEYSTORE_PATH")
+
 android {
     namespace = "com.app.sampleandroidcompose"
     // Compile against Android 17's minor release 37.2: Compose UI 1.13+ uses APIs added in 37.1.
@@ -37,6 +41,19 @@ android {
         testInstrumentationRunner = "com.app.sampleandroidcompose.HiltTestRunner"
     }
 
+    signingConfigs {
+        // Only defined when a keystore is available (CI on main or same-repo PRs).
+        // Fork and Dependabot PRs get no secrets, and neither does your machine, so those builds fall back to debug
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8: remove unused code, optimize, and obfuscate
@@ -47,9 +64,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Signed with the debug key so the release build can be installed for local testing.
-            // A real release would use an upload key kept outside the repo (Play rejects debug-signed apps)
-            signingConfig = signingConfigs.getByName("debug")
+            // The real release key when CI provides one; otherwise the debug key, so the release build
+            // can still be built and installed for testing (Play would reject a debug-signed app)
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
