@@ -53,13 +53,22 @@ and since modernized.
 ## Continuous Integration
 
 A GitHub Actions workflow ([android-ci.yml](.github/workflows/android-ci.yml)) runs on every push and
-pull request to `main`. It:
+pull request to `main`, with two jobs running in parallel:
 
-- builds the debug APK and the R8-shrunk release APK
-- runs the unit tests and Android Lint
-- uploads the APKs, the R8 mapping file and the test and lint reports as artifacts
+- **Build, test and lint:**
+  - builds the debug APK and the R8-shrunk release APK
+  - runs the unit tests and Android Lint
+  - uploads the APKs, the R8 mapping file and the test and lint reports as artifacts
+- **Instrumented tests:** boots an Android emulator and runs the instrumented tests
 
-[Dependabot](.github/dependabot.yml) keeps the workflow's actions up to date.
+Both jobs are required status checks: pull requests can't merge into `main` until they pass.
+
+The release APK is signed with an upload key stored in encrypted GitHub secrets. Builds without access to
+the secrets fall back to the debug key: local builds, and pull requests from forks or Dependabot.
+
+[Dependabot](.github/dependabot.yml) opens weekly pull requests to update the workflow's actions and the
+Gradle dependencies, and CI checks each one. AndroidX updates on Google Maven are tracked by Lint's
+dependency check instead, since Dependabot can't read their release dates.
 
 ## Getting Started
 
