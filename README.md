@@ -36,7 +36,7 @@ and since modernized.
 - **Dependency injection:** Hilt (with KSP)
 - **Database:** Room 3
 - **Networking:** Retrofit 3, OkHttp 5, kotlinx.serialization
-- **Build:** AGP 9, Gradle version catalog, R8 code and resource shrinking
+- **Build:** Gradle 9, AGP 9, Gradle version catalog, R8 code and resource shrinking
 
 ## Testing
 
@@ -67,8 +67,9 @@ The release APK is signed with an upload key stored in encrypted GitHub secrets.
 the secrets fall back to the debug key: local builds, and pull requests from forks or Dependabot.
 
 [Dependabot](.github/dependabot.yml) opens weekly pull requests to update the workflow's actions and the
-Gradle dependencies, and CI checks each one. AndroidX updates on Google Maven are tracked by Lint's
-dependency check instead, since Dependabot can't read their release dates.
+Gradle dependencies, and CI checks each one. Dependabot skips some AndroidX libraries on Google Maven
+(such as core-ktx, activity and lifecycle) because it can't read their release dates; Lint's dependency
+check flags updates for those instead.
 
 ## Getting Started
 
@@ -88,4 +89,4 @@ dependency check instead, since Dependabot can't read their release dates.
 
 4. Open the project in a recent version of Android Studio and run the `app` configuration.
 
-The app requires Android 8.0 (API 26) or later.
+The app requires Android 8.0 (API 26) or later and targets Android 17 (API 37).
